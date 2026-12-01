@@ -67,3 +67,43 @@ Future<bool> confirmLeaveSession(
   );
   return leave == true;
 }
+
+/// Confirms back navigation while keeping the current step mounted on cancel.
+MaterialPageRoute<T> sessionStepRoute<T>({
+  required int sessionNumber,
+  required WidgetBuilder builder,
+  VoidCallback? onConfirmedLeave,
+}) {
+  var confirming = false;
+  return MaterialPageRoute<T>(
+    builder: (context) => PopScope<T>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || confirming) return;
+        confirming = true;
+        try {
+          final leave = await confirmLeaveSession(
+            context,
+            sessionNumber: sessionNumber,
+          );
+          if (leave && context.mounted) {
+            onConfirmedLeave?.call();
+            Navigator.of(context).pop();
+          }
+        } finally {
+          confirming = false;
+        }
+      },
+      child: builder(context),
+    ),
+  );
+}
+
+/// Keeps asynchronous results on their own route if the exit dialog is open.
+Future<bool> waitForSessionStep(BuildContext context) async {
+  final route = ModalRoute.of(context);
+  while (context.mounted && route?.isActive == true && !route!.isCurrent) {
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+  return context.mounted && (route == null || route.isCurrent);
+}

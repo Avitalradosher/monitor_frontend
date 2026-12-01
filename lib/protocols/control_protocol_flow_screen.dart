@@ -48,12 +48,9 @@ ProtocolSessionResult _resultFromControlRounds(List<_ControlRound> rounds) {
   }
   final sum = rounds.fold<double>(0, (a, r) => a + r.combinedScoreFraction);
   final score = ((sum / rounds.length) * 100).round().clamp(0, 100);
-  final hrs = rounds.map((r) => r.sequence.meanBpm).toList();
-  final avgHr = hrs.reduce((a, b) => a + b) / hrs.length;
   final duration = rounds.fold<double>(0, (a, r) => a + r.sequence.durationSec);
   return ProtocolSessionResult(
     score: score,
-    avgHeartRate: avgHr,
     durationSeconds: duration,
   );
 }
@@ -129,11 +126,6 @@ class _ControlProtocolFlowScreenState extends State<ControlProtocolFlowScreen> {
     }
   }
 
-  Future<bool> _confirmLeave() => confirmLeaveSession(
-        context,
-        sessionNumber: widget.sessionNumber ?? 1,
-      );
-
   String? get _sessionTitle {
     final n = widget.sessionNumber;
     if (n == null) return null;
@@ -145,68 +137,53 @@ class _ControlProtocolFlowScreenState extends State<ControlProtocolFlowScreen> {
     final l10n = context.l10n;
     setState(() => _phaseLabel = l10n.roundLabel(_roundInProgress + 1));
 
-    ControlBeepSequence? played;
     final sequence = generateControlBeepSequence();
-    while (mounted) {
-      played = await Navigator.of(context).push<ControlBeepSequence>(
-        MaterialPageRoute(
-          builder: (_) => ControlListenScreen(
-            sequence: sequence,
-            roundIndex: _roundInProgress,
-            sessionTitle: _sessionTitle,
-          ),
+    final played = await Navigator.of(context).push<ControlBeepSequence>(
+      sessionStepRoute<ControlBeepSequence>(
+        sessionNumber: widget.sessionNumber ?? 1,
+        builder: (_) => ControlListenScreen(
+          sequence: sequence,
+          roundIndex: _roundInProgress,
+          sessionTitle: _sessionTitle,
         ),
-      );
-      if (!mounted) return;
-      if (played != null) break;
-      final leave = await _confirmLeave();
-      if (leave) {
-        Navigator.of(context).pop();
-        return;
-      }
+      ),
+    );
+    if (!mounted) return;
+    if (played == null) {
+      Navigator.of(context).pop();
+      return;
     }
-    if (played == null) return;
 
-    (int, double)? guess;
-    while (mounted) {
-      guess = await Navigator.of(context).push<(int, double)>(
-        MaterialPageRoute(
-          builder: (_) => ProtocolGuessingScreen(
-            roundIndex: _roundInProgress,
-            title: _sessionTitle,
-          ),
+    final guess = await Navigator.of(context).push<(int, double)>(
+      sessionStepRoute<(int, double)>(
+        sessionNumber: widget.sessionNumber ?? 1,
+        builder: (_) => ProtocolGuessingScreen(
+          roundIndex: _roundInProgress,
+          title: _sessionTitle,
         ),
-      );
-      if (!mounted) return;
-      if (guess != null) break;
-      final leave = await _confirmLeave();
-      if (leave) {
-        Navigator.of(context).pop();
-        return;
-      }
+      ),
+    );
+    if (!mounted) return;
+    if (guess == null) {
+      Navigator.of(context).pop();
+      return;
     }
-    if (guess == null) return;
 
-    double? sliderBpm;
-    while (mounted) {
-      sliderBpm = await Navigator.of(context).push<double>(
-        MaterialPageRoute(
-          builder: (_) => HrSliderScreen(
-            roundIndex: _roundInProgress,
-            matchPrompt: l10n.controlSlideTillRhythmMatches,
-            sessionTitle: _sessionTitle,
-          ),
+    final sliderBpm = await Navigator.of(context).push<double>(
+      sessionStepRoute<double>(
+        sessionNumber: widget.sessionNumber ?? 1,
+        builder: (_) => HrSliderScreen(
+          roundIndex: _roundInProgress,
+          matchPrompt: l10n.controlSlideTillRhythmMatches,
+          sessionTitle: _sessionTitle,
         ),
-      );
-      if (!mounted) return;
-      if (sliderBpm != null) break;
-      final leave = await _confirmLeave();
-      if (leave) {
-        Navigator.of(context).pop();
-        return;
-      }
+      ),
+    );
+    if (!mounted) return;
+    if (sliderBpm == null) {
+      Navigator.of(context).pop();
+      return;
     }
-    if (sliderBpm == null) return;
 
     final round = _ControlRound(
       roundIndex: _roundInProgress,
@@ -219,42 +196,41 @@ class _ControlProtocolFlowScreenState extends State<ControlProtocolFlowScreen> {
     final finished = _roundInProgress;
     _roundInProgress++;
 
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
+    final continued = await Navigator.of(context).push<bool>(
+      sessionStepRoute<bool>(
+        sessionNumber: widget.sessionNumber ?? 1,
         builder: (summaryCtx) => _ControlRoundSummaryScreen(
           round: round,
           sessionTitle: _sessionTitle,
-          onContinue: () => Navigator.of(summaryCtx).pop(),
+          onContinue: () => Navigator.of(summaryCtx).pop(true),
         ),
       ),
     );
     if (!mounted) return;
+    if (continued != true) {
+      Navigator.of(context).pop();
+      return;
+    }
 
     if (finished >= 1) {
       final sessionResult = _resultFromControlRounds(_completedRounds);
-      if (widget.returnScoreToCaller) {
-        await Navigator.of(context).push<void>(
-          MaterialPageRoute(
-            builder: (scoreCtx) => ScoreRevealScreen(
-              roundScore: sessionResult.score,
-              onSessionComplete: (_) {
-                Navigator.of(scoreCtx).pop();
-                Navigator.of(context).pop(sessionResult);
-              },
-            ),
+      final completed = await Navigator.of(context).push<bool>(
+        sessionStepRoute<bool>(
+          sessionNumber: widget.sessionNumber ?? 1,
+          builder: (scoreCtx) => ScoreRevealScreen(
+            roundScore: sessionResult.score,
+            allowSessionExit: true,
+            onSessionComplete: (_) => Navigator.of(scoreCtx).pop(true),
           ),
-        );
+        ),
+      );
+      if (!mounted) return;
+      if (completed != true) {
+        Navigator.of(context).pop();
+      } else if (widget.returnScoreToCaller) {
+        Navigator.of(context).pop(sessionResult);
       } else {
-        await Navigator.of(context).pushReplacement<void, void>(
-          MaterialPageRoute(
-            builder: (scoreCtx) => ScoreRevealScreen(
-              roundScore: sessionResult.score,
-              onSessionComplete: (_) {
-                Navigator.of(scoreCtx).popUntil((r) => r.isFirst);
-              },
-            ),
-          ),
-        );
+        Navigator.of(context).popUntil((route) => route.isFirst);
       }
     } else {
       await _runRound();

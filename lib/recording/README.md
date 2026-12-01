@@ -18,7 +18,7 @@ Finger-placement gating is separate from ML quality: it checks camera frames bef
 
 `recording_voice.dart` plays bundled English/Hebrew WAV clips. After finger detection it says “Get ready. Keep still.” before starting capture; after capture (including the tail) it says “You can lift your finger.” Speech must complete before counting begins. Detection hints have a 10-second cooldown and are stopped when a session starts or is cancelled.
 
-Only PPG training and assessment count trials enable `countingBeeps`. Quality practice, assessment rhythm-match measurements and relaxation retain the same measurement buffers and backend interval validation but emit no boundary beeps. Camera identification uses a separate “Camera found” voice cue. The sound check plays a voice sample. Audio-control sequences and the matching slider's rhythm remain audible.
+Only PPG training and assessment count trials enable `countingBeeps`. Quality practice, assessment rhythm-match measurements retain the same measurement buffers and backend interval validation but emit no boundary beeps. Camera identification uses a separate “Camera found” voice cue. The sound check plays a voice sample. Audio-control sequences and the matching slider's rhythm remain audible.
 
 Assets are synthesized speech (macOS Samantha/Carmit, 165 words/minute, mono 22.05 kHz PCM WAV). Review pronunciation and playback on device; replace clips at the same paths to change the voices. Existing instruction images are intentionally unchanged pending replacements.
 

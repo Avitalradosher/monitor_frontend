@@ -1,3 +1,4 @@
+import 'package:heart_feedback/recording/stage_measurement.dart';
 import 'package:heart_feedback/shell/app_design.dart';
 import 'package:flutter/material.dart';
 import 'package:heart_feedback/experiment/assessment_models.dart';
@@ -13,7 +14,7 @@ import 'package:heart_feedback/shell/app_colors.dart';
 import 'package:heart_feedback/shell/leave_session_dialog.dart';
 import 'package:heart_feedback/shell/qa_skip.dart';
 
-/// Full PRE/POST evaluation: 5 count + 6 slider match + 1 relax (12 steps).
+/// Full PRE/POST evaluation: 3 count + 6 slider match (9 steps).
 class AssessmentScreen extends StatefulWidget {
   final String phase; // 'pre' | 'post'
 
@@ -26,7 +27,6 @@ class AssessmentScreen extends StatefulWidget {
 class _AssessmentScreenState extends State<AssessmentScreen> {
   /// 0 = gate, 1 = step-1 instructions, 2 = running/waiting, 3 = done-error
   int _page = 0;
-  bool _lockedIn = false;
   bool _running = false;
   bool _saving = false;
   String? _statusLabel;
@@ -42,11 +42,9 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   Future<bool> _confirmLeave(BuildContext ctx) =>
       confirmLeaveSession(ctx, sessionNumber: _trailSessionNumber);
 
-  late final List<int> _countSchedule = buildAssessmentNetSchedule();
   late final List<int> _matchSigns = buildMatchStartOffsetSigns();
   final List<AssessmentTrialResult> _trials = [];
   final List<AssessmentMatchResult> _matches = [];
-  AssessmentRelaxVitals? _relaxVitals;
 
   AssessmentTrialResult _fakeTrial(int netSec) {
     final peaks = (netSec * 72 / 60).round().clamp(8, 120);
@@ -73,16 +71,14 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     if (_running) return;
     setState(() {
       _page = 2;
-      _lockedIn = true;
       _running = true;
       _error = null;
       _trials.clear();
       _matches.clear();
-      _relaxVitals = null;
     });
 
-    // Steps 1–5: count trials
-    for (var i = 0; i < _countSchedule.length; i++) {
+    // Steps 1–3: count trials
+    for (var i = 0; i < assessmentCountNetSecs.length; i++) {
       if (!mounted) return;
       final step = i + 1;
       if (i == 0) {
@@ -109,7 +105,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
         }
       }
 
-      final trial = await _runCountTrial(i, _countSchedule[i]);
+      final trial = await _runCountTrial(i, assessmentCountNetSecs[i]);
       if (!mounted) return;
       if (trial == null) {
         _abort();
@@ -118,7 +114,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       _trials.add(trial);
     }
 
-    // Steps 6–11: match trials
+    // Steps 4–9: match trials
     for (var i = 0; i < assessmentMatchTrialCount; i++) {
       if (!mounted) return;
       final step = assessmentCountTrialCount + i + 1;
@@ -153,29 +149,6 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
       _matches.add(match);
     }
 
-    // Step 12: relax
-    if (!mounted) return;
-    final goRelax = await _showInstruction(
-      body: context.l10n.assessmentRelaxBody,
-      step: assessmentTotalSteps,
-      showGoodJob: false,
-    );
-    if (!goRelax) {
-      _abort();
-      return;
-    }
-
-    final relaxSession = await _runRecordingOnly(
-      netSec: assessmentRelaxNetSec,
-      recordingNumber: assessmentTotalSteps,
-    );
-    if (!mounted) return;
-    if (relaxSession == null) {
-      _abort();
-      return;
-    }
-    _relaxVitals = AssessmentRelaxVitals.fromSession(relaxSession);
-
     await _saveAndFinish();
   }
 
@@ -186,80 +159,69 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   }) async {
     final l10n = context.l10n;
     final result = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (ctx) => PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, _) async {
-            if (didPop) return;
-            final leave = await _confirmLeave(ctx);
-            if (leave && ctx.mounted) Navigator.of(ctx).pop(false);
-          },
-          child: Scaffold(
-            backgroundColor: Colors.black,
-            appBar: AppBar(
-              title: Text(
-                _sessionHeader(l10n),
-                style: const TextStyle(
-                  fontSize: AppType.secondary,
-                  fontWeight: FontWeight.w600,
-                ),
+      sessionStepRoute<bool>(
+        sessionNumber: _trailSessionNumber,
+        builder: (ctx) => Scaffold(
+          backgroundColor: Colors.black,
+          appBar: AppBar(
+            title: Text(
+              _sessionHeader(l10n),
+              style: const TextStyle(
+                fontSize: AppType.secondary,
+                fontWeight: FontWeight.w600,
               ),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () async {
-                  final leave = await _confirmLeave(ctx);
-                  if (leave && ctx.mounted) Navigator.of(ctx).pop(false);
-                },
-              ),
-              actions: [
-                if (qaSkipEnabled)
-                  QaSkipMenuButton(
-                    entries: [
-                      qaSkipItem(
-                        'Continue (skip reading)',
-                        () => Navigator.of(ctx).pop(true),
-                      ),
-                      qaSkipItem(
-                        'Abort assessment',
-                        () => Navigator.of(ctx).pop(false),
-                      ),
-                    ],
-                  ),
-              ],
             ),
-            body: ProtocolCenteredScrollBody(
-              action: ProtocolPrimaryButton(
-                label: l10n.assessmentStartStep(
-                  step,
-                  assessmentTotalSteps,
-                ),
-                onPressed: () => Navigator.of(ctx).pop(true),
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (showGoodJob) ...[
-                    const Icon(
-                      Icons.thumb_up_alt_rounded,
-                      color: AppColors.accent,
-                      size: 48,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () => Navigator.of(ctx).maybePop(),
+            ),
+            actions: [
+              if (qaSkipEnabled)
+                QaSkipMenuButton(
+                  entries: [
+                    qaSkipItem(
+                      'Continue (skip reading)',
+                      () => Navigator.of(ctx).pop(true),
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.assessmentGoodJob,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: AppType.title,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      textAlign: TextAlign.center,
+                    qaSkipItem(
+                      'Abort assessment',
+                      () => Navigator.of(ctx).pop(false),
                     ),
-                    if (body.trim().isNotEmpty) const SizedBox(height: 20),
                   ],
-                  if (body.trim().isNotEmpty)
-                    _InstructionParagraphs(text: body),
-                ],
+                ),
+            ],
+          ),
+          body: ProtocolCenteredScrollBody(
+            action: ProtocolPrimaryButton(
+              label: l10n.assessmentStartStep(
+                step,
+                assessmentTotalSteps,
               ),
+              onPressed: () => Navigator.of(ctx).pop(true),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showGoodJob) ...[
+                  const Icon(
+                    Icons.thumb_up_alt_rounded,
+                    color: AppColors.accent,
+                    size: 48,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    l10n.assessmentGoodJob,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: AppType.title,
+                      fontWeight: FontWeight.w700,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  if (body.trim().isNotEmpty) const SizedBox(height: 20),
+                ],
+                if (body.trim().isNotEmpty) _InstructionParagraphs(text: body),
+              ],
             ),
           ),
         ),
@@ -271,9 +233,11 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   Future<void> _showFinishScreen() async {
     final l10n = context.l10n;
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(
+      sessionStepRoute<void>(
+        sessionNumber: _trailSessionNumber,
         builder: (ctx) => Scaffold(
           backgroundColor: Colors.black,
+          appBar: AppBar(title: Text(_sessionHeader(l10n))),
           body: ProtocolCenteredScrollBody(
             action: ProtocolPrimaryButton(
               label: l10n.continueAction,
@@ -314,24 +278,17 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
     while (mounted) {
       final result = await Navigator.of(context).push<Map<String, dynamic>>(
-        MaterialPageRoute(
-          builder: (ctx) => PopScope(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) async {
-              if (didPop) return;
-              final leave = await _confirmLeave(ctx);
-              if (leave && ctx.mounted) Navigator.of(ctx).pop();
-            },
-            child: ProtocolRecordingScreen(
-              maxSessionSeconds: videoSec,
-              recordingNumber: recordingNumber,
-              totalRounds: assessmentTotalSteps,
-              countingBeeps: recordingNumber <= assessmentCountTrialCount,
-              sessionTitle: _sessionHeader(context.l10n),
-              footerLabel: context.l10n.assessmentStepProgress(
-                recordingNumber,
-                assessmentTotalSteps,
-              ),
+        sessionStepRoute<Map<String, dynamic>>(
+          sessionNumber: _trailSessionNumber,
+          builder: (ctx) => ProtocolRecordingScreen(
+            maxSessionSeconds: videoSec,
+            recordingNumber: recordingNumber,
+            totalRounds: assessmentTotalSteps,
+            countingBeeps: recordingNumber <= assessmentCountTrialCount,
+            sessionTitle: _sessionHeader(context.l10n),
+            footerLabel: context.l10n.assessmentStepProgress(
+              recordingNumber,
+              assessmentTotalSteps,
             ),
           ),
         ),
@@ -357,7 +314,8 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     if (sessionData == null || !mounted) return null;
 
     final guess = await Navigator.of(context).push<(int, double)>(
-      MaterialPageRoute(
+      sessionStepRoute<(int, double)>(
+        sessionNumber: _trailSessionNumber,
         builder: (_) => ProtocolGuessingScreen(
           roundIndex: index,
           totalRounds: assessmentTotalSteps,
@@ -400,7 +358,8 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
     final start = matchStartBpm(measured, sign);
     final matched = await Navigator.of(context).push<double>(
-      MaterialPageRoute(
+      sessionStepRoute<double>(
+        sessionNumber: _trailSessionNumber,
         builder: (_) => HrSliderScreen(
           roundIndex: index,
           initialBpm: start,
@@ -432,17 +391,33 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
 
     final heartbeat = heartbeatScoreFromTrials(_trials);
     final questionnaire = questionnaireScoreFromMatches(_matches);
-    final relax = _relaxVitals;
+
+    final measurements = <StageMeasurement>[
+      for (final (index, trial) in _trials.indexed)
+        if (StageMeasurement.fromSession(
+          trial.sessionData,
+          index: index + 1,
+          kind: 'count',
+          durationSeconds: trial.netStableSec,
+        )
+            case final measurement?)
+          measurement,
+      for (final (index, match) in _matches.indexed)
+        if (StageMeasurement.fromSession(
+          match.sessionData,
+          index: assessmentCountTrialCount + index + 1,
+          kind: 'match',
+          durationSeconds: assessmentMatchNetSec,
+        )
+            case final measurement?)
+          measurement,
+    ];
 
     final progress = await ExperimentStore.instance.saveAssessment(
       phase: widget.phase,
       heartbeatScore: heartbeat,
       questionnaireScore: questionnaire,
-      relaxMeanHrBpm: relax?.meanHrBpm,
-      relaxHrvRmssd: relax?.hrvRmssd,
-      relaxIbiCv: relax?.ibiCv,
-      relaxDurationSeconds: relax?.durationSeconds,
-      relaxPeaksCount: relax?.peaksCount,
+      measurements: measurements,
     );
 
     if (!mounted) return;
@@ -464,7 +439,6 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     if (!mounted) return;
     setState(() {
       _running = false;
-      _lockedIn = false;
       _page = 0;
       _statusLabel = null;
     });
@@ -474,28 +448,12 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
   Future<void> _qaSkipWholeAssessment() async {
     _trials
       ..clear()
-      ..addAll([
-        _fakeTrial(15),
-        _fakeTrial(25),
-        _fakeTrial(35),
-        _fakeTrial(45),
-        _fakeTrial(60),
-      ]);
+      ..addAll(assessmentCountNetSecs.map(_fakeTrial));
     _matches
       ..clear()
-      ..addAll(List.generate(6, (i) => _fakeMatch(_matchSigns[i])));
-    _relaxVitals = AssessmentRelaxVitals.fromSession(
-      qaFakeSessionData(
-        peaksCount: 72,
-        meanHrBpm: 72,
-        rmssd: 40,
-        ibiCv: 0.05,
-        durationSec: 60,
-      ),
-    );
+      ..addAll(_matchSigns.map(_fakeMatch));
     setState(() {
       _page = 2;
-      _lockedIn = true;
       _running = true;
       _error = null;
     });
@@ -507,9 +465,13 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     final l10n = context.l10n;
 
     return PopScope(
-      canPop: !_lockedIn,
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop || !_lockedIn) return;
+        if (didPop || _saving) return;
+        if (_page == 1) {
+          setState(() => _page = 0);
+          return;
+        }
         final leave = await _confirmLeave(context);
         if (leave && mounted) _abort();
       },
@@ -525,10 +487,7 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           title: const Text(''),
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () async {
-              final leave = await _confirmLeave(context);
-              if (leave && mounted) Navigator.of(context).pop(false);
-            },
+            onPressed: () => Navigator.of(context).maybePop(),
           ),
           actions: [
             if (qaSkipEnabled)

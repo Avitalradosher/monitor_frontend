@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:heart_feedback/recording/stage_measurement.dart';
 import 'package:heart_feedback/calibration/pulse_guide_progress_store.dart';
 import 'package:heart_feedback/experiment/experiment_api.dart';
 import 'package:heart_feedback/experiment/experiment_models.dart';
@@ -91,11 +92,7 @@ class ExperimentStore extends ChangeNotifier {
     required String phase,
     double? heartbeatScore,
     double? questionnaireScore,
-    double? relaxMeanHrBpm,
-    double? relaxHrvRmssd,
-    double? relaxIbiCv,
-    double? relaxDurationSeconds,
-    int? relaxPeaksCount,
+    List<StageMeasurement> measurements = const [],
   }) async {
     final current = _progress;
     if (current == null) return null;
@@ -106,11 +103,7 @@ class ExperimentStore extends ChangeNotifier {
       phase: phase,
       heartbeatScore: heartbeatScore,
       questionnaireScore: questionnaireScore,
-      relaxMeanHrBpm: relaxMeanHrBpm,
-      relaxHrvRmssd: relaxHrvRmssd,
-      relaxIbiCv: relaxIbiCv,
-      relaxDurationSeconds: relaxDurationSeconds,
-      relaxPeaksCount: relaxPeaksCount,
+      measurements: measurements,
     );
     if (remote != null) {
       await _persist(remote);
@@ -122,7 +115,7 @@ class ExperimentStore extends ChangeNotifier {
   Future<ExperimentProgress?> saveTrainingSession({
     required int sessionNumber,
     required int score,
-    double? avgHeartRate,
+    List<StageMeasurement> measurements = const [],
     double? durationSeconds,
     double? accuracy,
   }) async {
@@ -134,7 +127,7 @@ class ExperimentStore extends ChangeNotifier {
       trialId: current.trialId,
       sessionNumber: sessionNumber,
       score: score,
-      avgHeartRate: avgHeartRate,
+      measurements: measurements,
       durationSeconds: durationSeconds,
       accuracy: accuracy,
     );

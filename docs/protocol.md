@@ -26,19 +26,18 @@ Each training round weights count and HR equally. The final session score averag
 
 ## PRE and POST assessments
 
-`assessment_models.dart` defines 12 steps:
+`assessment_models.dart` defines nine trials with a five-minute estimate for each assessment.
 
-1. Five count/confidence trials: 15 stable seconds first, then shuffled 25/35/45/60 seconds.
-2. Six HR-matching trials: 20 stable seconds each; three start 15 BPM above measured HR and three below, shuffled and clamped to 40–150 BPM.
-3. A 60-stable-second relax recording for vitals.
+1. Three count/confidence trials with 25, 35 and 45 stable seconds, in that order.
+2. Six HR-matching trials with 20 stable seconds each. Three start 15 BPM above measured HR and three below, shuffled and clamped to 40–150 BPM.
 
-Recordings use the same 3-second warmup, cue interval and 1-second tail as PPG training. HeartbeatScore averages count scores; QuestionnaireScore averages HR-match accuracy. Relax mean HR, RMSSD, IBI CV, duration and peak count are saved separately. RMSSD is in milliseconds.
+Recordings use the same 3-second warmup, cue interval and 1-second tail as PPG training. The assessment saves the mean count score, mean matching score and accepted recordings in one request when all trials are done. BPM is derived from the real peaks in the app for rhythm matching and scoring.
 
 ## Data ownership
 
 Video processing returns normalized signal, real/fake peaks, signal/window timing, numeric vitals and ML quality. The client packages `quality.peaks_count` into `peaks_count` and `signal` into `clean_signal`.
 
-Participant/trial progress, aggregate session scores, assessments, questionnaire answers and schedules are persisted through `/data/*` in Azure SQL. Raw video is a temporary processing input and is removed by the backend after the request. See the backend database documentation for migrations and fields.
+Participant/trial progress, aggregate scores, assessment and PPG training recordings, questionnaire answers and schedules are persisted through `/data/*` in Azure SQL. Each completed assessment or training stage stores its ordered recordings with its scores. Audio-control training has no PPG recordings. Aborted stages do not write recordings or scores. Raw video is a temporary processing input and is removed by the backend after the request. See the backend database documentation for migrations and fields.
 
 ## Counting boundaries
 

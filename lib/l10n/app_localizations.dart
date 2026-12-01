@@ -431,13 +431,13 @@ abstract class AppLocalizations {
   /// No description provided for @assessmentSessionHeaderPre.
   ///
   /// In en, this message translates to:
-  /// **'Session 1 — Pre assessment'**
+  /// **'Step 1 — Pre assessment'**
   String get assessmentSessionHeaderPre;
 
   /// No description provided for @assessmentSessionHeaderPost.
   ///
   /// In en, this message translates to:
-  /// **'Session 10 — Post assessment'**
+  /// **'Step 10 — Final assessment'**
   String get assessmentSessionHeaderPost;
 
   /// No description provided for @leaveSessionTitle.
@@ -509,7 +509,7 @@ abstract class AppLocalizations {
   /// No description provided for @assessmentGateBody.
   ///
   /// In en, this message translates to:
-  /// **'This session has 12 steps and lasts around 10 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.'**
+  /// **'This session has 9 rounds and lasts around 5 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.'**
   String get assessmentGateBody;
 
   /// No description provided for @assessmentStep1Body.
@@ -521,7 +521,7 @@ abstract class AppLocalizations {
   /// No description provided for @assessmentAfterStep1Body.
   ///
   /// In en, this message translates to:
-  /// **'Repeat for four rounds of different lengths. Count between the beeps. Keep still until you are told to lift your finger.'**
+  /// **'Repeat for two more rounds of different lengths. Count between the beeps. Keep still until you are told to lift your finger.'**
   String get assessmentAfterStep1Body;
 
   /// No description provided for @assessmentHalfwayMatchBody.
@@ -529,12 +529,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next: six rhythm matches. Feel your heartbeat during each measurement—no counting or beeps. Wait for the voice, then match the rhythm.'**
   String get assessmentHalfwayMatchBody;
-
-  /// No description provided for @assessmentRelaxBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Relax for one minute. No counting or beeps. Keep your finger still until you are told to lift it.'**
-  String get assessmentRelaxBody;
 
   /// No description provided for @assessmentGoodJob.
   ///
@@ -596,11 +590,11 @@ abstract class AppLocalizations {
   /// **'Next'**
   String get nextAction;
 
-  /// No description provided for @practiceSessionHeader.
+  /// No description provided for @practiceStageHeader.
   ///
   /// In en, this message translates to:
-  /// **'Session {number}'**
-  String practiceSessionHeader(int number);
+  /// **'{ordinal, select, first{Step 2 — First practice} second{Step 3 — Second practice} third{Step 4 — Third practice} fourth{Step 5 — Fourth practice} fifth{Step 6 — Fifth practice} sixth{Step 7 — Sixth practice} seventh{Step 8 — Seventh practice} eighth{Step 9 — Eighth practice} other{Practice {number}}}'**
+  String practiceStageHeader(String ordinal, int number);
 
   /// No description provided for @assessmentRepeatBody.
   ///
@@ -1841,7 +1835,7 @@ abstract class AppLocalizations {
   /// No description provided for @trailCoachBubble1.
   ///
   /// In en, this message translates to:
-  /// **'There are 10 steps to do in 2 weeks. The first and last take about 10 minutes each; the others about 2 minutes.'**
+  /// **'There are 10 steps to do in 2 weeks. The first and last take about 5 minutes each; the others about 2 minutes.'**
   String get trailCoachBubble1;
 
   /// No description provided for @trailCoachBubble2.
@@ -1979,7 +1973,7 @@ abstract class AppLocalizations {
   /// No description provided for @timingIntro.
   ///
   /// In en, this message translates to:
-  /// **'You need to finish 10 sessions of the game in 2 weeks. The first and last sessions are approximately 10 minutes each; the others are approximately 2 minutes each.'**
+  /// **'You need to finish 10 trail steps in 2 weeks. The first and last steps are approximately 5 minutes each; the others are approximately 2 minutes each.'**
   String get timingIntro;
 
   /// No description provided for @timingNotificationsHint.
@@ -2033,7 +2027,7 @@ abstract class AppLocalizations {
   /// No description provided for @timingSessionKindPre.
   ///
   /// In en, this message translates to:
-  /// **'PRE assessment (~10 min)'**
+  /// **'PRE assessment (~5 min)'**
   String get timingSessionKindPre;
 
   /// No description provided for @timingSessionKindTraining.
@@ -2045,7 +2039,7 @@ abstract class AppLocalizations {
   /// No description provided for @timingSessionKindPost.
   ///
   /// In en, this message translates to:
-  /// **'POST assessment (~10 min)'**
+  /// **'POST assessment (~5 min)'**
   String get timingSessionKindPost;
 
   /// No description provided for @timingPickDate.

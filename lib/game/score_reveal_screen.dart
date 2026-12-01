@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:heart_feedback/l10n/l10n.dart';
+import 'package:heart_feedback/shell/leave_session_dialog.dart';
 
 const _imageAsset = 'assets/score_image.png';
 const _maxBlurSigma = 12.0;
@@ -21,6 +22,7 @@ class ScoreRevealScreen extends StatefulWidget {
   /// When true, show a back arrow after the reveal instead of auto-navigating.
   final bool showBackToMenu;
   final VoidCallback? onBackToMenu;
+  final bool allowSessionExit;
 
   const ScoreRevealScreen({
     super.key,
@@ -28,6 +30,7 @@ class ScoreRevealScreen extends StatefulWidget {
     this.onSessionComplete,
     this.showBackToMenu = false,
     this.onBackToMenu,
+    this.allowSessionExit = false,
   });
 
   @override
@@ -101,7 +104,9 @@ class _ScoreRevealScreenState extends State<ScoreRevealScreen>
     });
   }
 
-  void _finish() {
+  Future<void> _finish() async {
+    if (!mounted) return;
+    if (widget.allowSessionExit && !await waitForSessionStep(context)) return;
     if (!mounted) return;
     if (widget.onSessionComplete != null) {
       widget.onSessionComplete!(widget.roundScore);
@@ -127,7 +132,8 @@ class _ScoreRevealScreenState extends State<ScoreRevealScreen>
           _buildImageLayer(),
           if (_imageMissing) _buildMissingImageFallback(),
           _buildScoreCaption(l10n),
-          if (widget.showBackToMenu && _revealComplete)
+          if (widget.allowSessionExit ||
+              (widget.showBackToMenu && _revealComplete))
             SafeArea(
               child: Align(
                 alignment: Alignment.topLeft,
@@ -136,8 +142,14 @@ class _ScoreRevealScreenState extends State<ScoreRevealScreen>
                   child: IconButton(
                     icon: const Icon(Icons.arrow_back,
                         color: Colors.white, size: 32),
-                    tooltip: l10n.backToMenu,
+                    tooltip: widget.allowSessionExit
+                        ? MaterialLocalizations.of(context).backButtonTooltip
+                        : l10n.backToMenu,
                     onPressed: () {
+                      if (widget.allowSessionExit) {
+                        Navigator.of(context).maybePop();
+                        return;
+                      }
                       if (widget.onBackToMenu != null) {
                         widget.onBackToMenu!();
                       } else {

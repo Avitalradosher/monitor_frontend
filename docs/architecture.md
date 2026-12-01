@@ -15,7 +15,7 @@ flowchart TD
     Home --> Map["TrailMap · ציור, גלילה ואינטראקציה"]
     Home --> Study["הערכות PRE/POST או אימון PPG/שמע"]
     Home --> Store["ExperimentStore · מטמון והתמדה"]
-    Study --> Store
+    Study -->|"ציון ומדידות תקינות בסיום שלב"| Store
     Store --> Data["ExperimentApi → Flask /data/*"]
 
     Prep --> Capture["HeartbeatRecordingScreen · מצלמה, תזמון ותיאום"]

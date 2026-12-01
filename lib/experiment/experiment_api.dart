@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:heart_feedback/recording/stage_measurement.dart';
 import 'package:heart_feedback/experiment/experiment_models.dart';
 import 'package:heart_feedback/recording/backend_connection.dart';
 import 'package:heart_feedback/recording/process_video_client.dart';
@@ -76,11 +77,7 @@ class ExperimentApi {
     required String phase,
     double? heartbeatScore,
     double? questionnaireScore,
-    double? relaxMeanHrBpm,
-    double? relaxHrvRmssd,
-    double? relaxIbiCv,
-    double? relaxDurationSeconds,
-    int? relaxPeaksCount,
+    List<StageMeasurement> measurements = const [],
   }) async {
     try {
       final response = await http
@@ -94,12 +91,7 @@ class ExperimentApi {
               if (heartbeatScore != null) 'heartbeat_score': heartbeatScore,
               if (questionnaireScore != null)
                 'questionnaire_score': questionnaireScore,
-              if (relaxMeanHrBpm != null) 'relax_mean_hr_bpm': relaxMeanHrBpm,
-              if (relaxHrvRmssd != null) 'relax_hrv_rmssd': relaxHrvRmssd,
-              if (relaxIbiCv != null) 'relax_ibi_cv': relaxIbiCv,
-              if (relaxDurationSeconds != null)
-                'relax_duration_seconds': relaxDurationSeconds,
-              if (relaxPeaksCount != null) 'relax_peaks_count': relaxPeaksCount,
+              'measurements': measurements.map((m) => m.toJson()).toList(),
             }),
           )
           .timeout(_timeout);
@@ -116,7 +108,7 @@ class ExperimentApi {
     required int sessionNumber,
     required int score,
     double? accuracy,
-    double? avgHeartRate,
+    List<StageMeasurement> measurements = const [],
     double? durationSeconds,
   }) async {
     try {
@@ -130,7 +122,7 @@ class ExperimentApi {
               'session_number': sessionNumber,
               'score': score,
               if (accuracy != null) 'accuracy': accuracy,
-              if (avgHeartRate != null) 'avg_heart_rate': avgHeartRate,
+              'measurements': measurements.map((m) => m.toJson()).toList(),
               if (durationSeconds != null) 'duration_seconds': durationSeconds,
               'completed_at': DateTime.now().toUtc().toIso8601String(),
             }),

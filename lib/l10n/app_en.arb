@@ -72,8 +72,8 @@
   "forestTrailSubtitle": "PRE assessment, 8 training sessions, then POST.",
   "preAssessmentTitle": "Pre assessment",
   "postAssessmentTitle": "Post assessment",
-  "assessmentSessionHeaderPre": "Session 1 — Pre assessment",
-  "assessmentSessionHeaderPost": "Session 10 — Post assessment",
+  "assessmentSessionHeaderPre": "Step 1 — Pre assessment",
+  "assessmentSessionHeaderPost": "Step 10 — Final assessment",
   "leaveSessionTitle": "Leave this session?",
   "leaveSessionBody": "You are leaving session {number}. If you have not finished, you will have to start it over.",
   "@leaveSessionBody": {
@@ -101,11 +101,10 @@
   },
   "preAssessmentIntro": "You will record your pulse, count the beats you felt, and rate your confidence.\n\nThe first recording lasts 15 seconds. After that you will repeat the same steps a few more times (the length will vary and will not be shown).\n\nThen you will hear pairs of rhythms and choose which one matches yours.",
   "postAssessmentIntro": "Same evaluation as at the start: five pulse-count trials, then six rhythm choices.\n\nThe first recording lasts 15 seconds; the rest vary and hide the timer.",
-  "assessmentGateBody": "This session has 12 steps and lasts around 10 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.",
+  "assessmentGateBody": "This session has 9 rounds and lasts around 5 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.",
   "assessmentStep1Body": "Record your pulse as you learned.\n\nCount your heartbeats while recording, without touching your chest or pulse.\n\nStart counting at the first beep and stop at the second.",
-  "assessmentAfterStep1Body": "Repeat for four rounds of different lengths. Count between the beeps. Keep still until you are told to lift your finger.",
+  "assessmentAfterStep1Body": "Repeat for two more rounds of different lengths. Count between the beeps. Keep still until you are told to lift your finger.",
   "assessmentHalfwayMatchBody": "Next: six rhythm matches. Feel your heartbeat during each measurement—no counting or beeps. Wait for the voice, then match the rhythm.",
-  "assessmentRelaxBody": "Relax for one minute. No counting or beeps. Keep your finger still until you are told to lift it.",
   "assessmentGoodJob": "Good job",
   "assessmentStartStep": "Start step {current}/{total}",
   "@assessmentStartStep": {
@@ -134,9 +133,10 @@
   "assessmentPreFinishBody": "You have finished the first and longest step in your journey.\n\nNext steps will be much shorter. You need to finish 9 in two weeks, with at least one day gap between each step.",
   "assessmentPostFinishBody": "You have finished your journey.\n\nWe thank you for contributing to our study — it serves a great purpose.",
   "nextAction": "Next",
-  "practiceSessionHeader": "Session {number}",
-  "@practiceSessionHeader": {
+  "practiceStageHeader": "{ordinal, select, first{Step 2 — First practice} second{Step 3 — Second practice} third{Step 4 — Third practice} fourth{Step 5 — Fourth practice} fifth{Step 6 — Fifth practice} sixth{Step 7 — Sixth practice} seventh{Step 8 — Seventh practice} eighth{Step 9 — Eighth practice} other{Practice {number}}}",
+  "@practiceStageHeader": {
     "placeholders": {
+      "ordinal": { "type": "String" },
       "number": { "type": "int" }
     }
   },
@@ -575,7 +575,7 @@
   "cameraRememberTitle": "Remember this is the camera for the practice",
   "cameraRememberHint": "If you forget later you can find this section in the bottom menu of the app.",
   "pulseGuideComicsTitle": "Your pulse reading steps",
-  "trailCoachBubble1": "There are 10 steps to do in 2 weeks. The first and last take about 10 minutes each; the others about 2 minutes.",
+  "trailCoachBubble1": "There are 10 steps to do in 2 weeks. The first and last take about 5 minutes each; the others about 2 minutes.",
   "trailCoachBubble2": "Each time, the next step will open 24 hours after you finish the current one.",
   "trailCoachBubble3": "You may use our notifications system to set reminders for your sessions.",
   "trailStepOpensIn24h": "Opens 24 hours after previous step",
@@ -604,7 +604,7 @@
   "appreciationQ2": "How confident are you that you can feel your pulse? (1–5)",
   "appreciationQ3": "Any brief note about how you feel today (optional)",
   "timingTitle": "Session schedule",
-  "timingIntro": "You need to finish 10 sessions of the game in 2 weeks. The first and last sessions are approximately 10 minutes each; the others are approximately 2 minutes each.",
+  "timingIntro": "You need to finish 10 trail steps in 2 weeks. The first and last steps are approximately 5 minutes each; the others are approximately 2 minutes each.",
   "timingNotificationsHint": "You may use our notifications system to schedule reminders for your sessions.",
   "timingScrollToReminders": "Optional reminders — scroll down",
   "timingRemindersSection": "Reminder times",
@@ -618,14 +618,14 @@
       "number": { "type": "int" }
     }
   },
-  "timingSessionKindPre": "PRE assessment (~10 min)",
+  "timingSessionKindPre": "PRE assessment (~5 min)",
   "timingSessionKindTraining": "Training {number} (~2 min)",
   "@timingSessionKindTraining": {
     "placeholders": {
       "number": { "type": "int" }
     }
   },
-  "timingSessionKindPost": "POST assessment (~10 min)",
+  "timingSessionKindPost": "POST assessment (~5 min)",
   "timingPickDate": "Date",
   "timingPickTime": "Time",
   "timingSave": "Save schedule & reminders",

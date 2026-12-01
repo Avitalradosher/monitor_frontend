@@ -1,5 +1,3 @@
-import 'package:heart_feedback/promo/promo_config.dart';
-import 'package:heart_feedback/promo/promo_monitor_screen.dart';
 import 'package:heart_feedback/game/trail_map.dart';
 import 'package:heart_feedback/shell/app_design.dart';
 import 'dart:async';
@@ -310,9 +308,7 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
         final saved = await Navigator.push<bool>(
           context,
           MaterialPageRoute(
-            builder: (_) => promoMode
-                ? const PromoMonitorScreen()
-                : const AssessmentScreen(phase: 'pre'),
+            builder: (_) => const AssessmentScreen(phase: 'pre'),
           ),
         );
         if (saved == true) {
@@ -356,15 +352,16 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
       );
       if (!mounted || sessionResult == null) return;
 
-      await _saveTrailStepScore(step, sessionResult.score);
-      await _markStepDoneLocally(step);
       final remote = await ExperimentStore.instance.saveTrainingSession(
         sessionNumber: sessionNumber,
         score: sessionResult.score,
-        avgHeartRate: sessionResult.avgHeartRate,
+        measurements: sessionResult.measurements,
         durationSeconds: sessionResult.durationSeconds,
       );
-      if (remote == null && mounted) {
+      if (remote != null && mounted) {
+        await _saveTrailStepScore(step, sessionResult.score);
+        if (mounted) await _markStepDoneLocally(step);
+      } else if (mounted) {
         final l10n = context.l10n;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.experimentSessionSaveFailed)),

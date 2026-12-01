@@ -1,13 +1,31 @@
 import 'package:heart_feedback/experiment/assessment_models.dart';
 import 'package:heart_feedback/game/session_score.dart';
+import 'package:heart_feedback/prep/session_reminder_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('assessment schedule starts with 15 then four unique lengths', () {
-    final schedule = buildAssessmentNetSchedule();
-    expect(schedule.length, 5);
-    expect(schedule.first, 15);
-    expect(schedule.skip(1).toSet(), {25, 35, 45, 60});
+  test('assessment counts in fixed order before six matches', () {
+    expect(assessmentCountNetSecs, [25, 35, 45]);
+    expect(assessmentCountTrialCount, assessmentCountNetSecs.length);
+    expect(assessmentMatchTrialCount, 6);
+    expect(assessmentTotalSteps, 9);
+  });
+
+  test('assessment reminders use five minutes and training uses two', () {
+    expect([
+      for (var step = 1; step <= 10; step++) durationMinutesForTrailStep(step)
+    ], [
+      5,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      5
+    ]);
   });
 
   test('match start signs are three higher and three lower', () {
@@ -27,7 +45,7 @@ void main() {
   test('heartbeat score averages count scores', () {
     final trials = [
       AssessmentTrialResult(
-        netStableSec: 15,
+        netStableSec: 25,
         sessionData: {'peaks_count': 20},
         guessedBeats: 20,
         confidencePercent: 100,
@@ -76,22 +94,5 @@ void main() {
       questionnaireScoreFromMatches(matches),
       closeTo(((a1 + a2) / 2) * 100, 0.01),
     );
-  });
-
-  test('relax vitals parse from session quality', () {
-    final vitals = AssessmentRelaxVitals.fromSession({
-      'peaks_count': 70,
-      'quality': {
-        'mean_hr_bpm': 68.5,
-        'rmssd': 42.1,
-        'ibi_cv': 0.04,
-        'duration_sec': 60.0,
-      },
-    });
-    expect(vitals.meanHrBpm, 68.5);
-    expect(vitals.hrvRmssd, 42.1);
-    expect(vitals.ibiCv, 0.04);
-    expect(vitals.durationSeconds, 60.0);
-    expect(vitals.peaksCount, 70);
   });
 }

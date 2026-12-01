@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:heart_feedback/recording/stage_measurement.dart';
 import 'package:heart_feedback/game/session_score.dart';
 import 'package:heart_feedback/recording/recording_quality.dart';
 
@@ -57,11 +58,20 @@ double bpmForWaypoint(int waypointIndex) {
 }
 
 double? meanHrFromSession(Map<String, dynamic> sessionData) {
+  final peaks = sessionData['real_peaks'];
+  if (peaks is List && peaks.length >= 2) {
+    final first = peaks.first;
+    final last = peaks.last;
+    if (first is num && last is num) {
+      final span = last - first;
+      if (span.isFinite && span > 0) {
+        return (6000 * (peaks.length - 1) / span).round() / 100;
+      }
+    }
+  }
   final quality = sessionData['quality'];
-  if (quality is! Map) return null;
-  final v = quality['mean_hr_bpm'];
-  if (v == null) return null;
-  return (v as num).toDouble();
+  final legacy = quality is Map ? quality['mean_hr_bpm'] : null;
+  return legacy is num ? legacy.toDouble() : null;
 }
 
 int peaksCountFromSession(Map<String, dynamic> sessionData) {
@@ -134,12 +144,12 @@ int protocolStepScore(List<ProtocolRound> rounds) {
 /// Result returned to forest trail when [ProtocolFlowScreen.returnScoreToCaller].
 class ProtocolSessionResult {
   final int score;
-  final double? avgHeartRate;
+  final List<StageMeasurement> measurements;
   final double? durationSeconds;
 
   const ProtocolSessionResult({
     required this.score,
-    this.avgHeartRate,
+    this.measurements = const [],
     this.durationSeconds,
   });
 }
@@ -147,21 +157,27 @@ class ProtocolSessionResult {
 ProtocolSessionResult protocolSessionResultFromRounds(
     List<ProtocolRound> rounds) {
   final score = protocolStepScore(rounds);
-  final hrs = <double>[];
+  final measurements = <StageMeasurement>[];
   var duration = 0.0;
   for (final r in rounds) {
-    final hr = r.meanHrBpm;
-    if (hr != null && hr.isFinite && hr > 0) hrs.add(hr);
+    final measurement = StageMeasurement.fromSession(
+      r.sessionData,
+      index: r.roundIndex + 1,
+      kind: 'training',
+      durationSeconds: r.netStableSec,
+    );
+    if (measurement != null) measurements.add(measurement);
     duration += r.netStableSec;
   }
   return ProtocolSessionResult(
     score: score,
-    avgHeartRate: hrs.isEmpty ? null : hrs.reduce((a, b) => a + b) / hrs.length,
+    measurements: measurements,
     durationSeconds: duration > 0 ? duration : null,
   );
 }
 
 bool isBadProtocolReading(Map<String, dynamic> result) {
   final quality = parseRecordingQuality(result);
-  return quality == RecordingQuality.notReading || quality == RecordingQuality.bad;
+  return quality == RecordingQuality.notReading ||
+      quality == RecordingQuality.bad;
 }

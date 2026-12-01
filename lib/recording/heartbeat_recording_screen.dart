@@ -18,6 +18,7 @@ import 'package:heart_feedback/recording/recording_guide_widgets.dart';
 import 'package:heart_feedback/recording/rear_camera_selection.dart';
 import 'package:heart_feedback/shell/app_config.dart';
 import 'package:heart_feedback/shell/qa_skip.dart';
+import 'package:heart_feedback/shell/leave_session_dialog.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 class FingerWaitCancelled implements Exception {}
@@ -374,8 +375,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       _voiceHint('replace');
       if (mounted) {
         setState(
-          () => _statusMessage =
-              RecordingFingerCopy.baselineFingerOnHint(_l10n),
+          () =>
+              _statusMessage = RecordingFingerCopy.baselineFingerOnHint(_l10n),
         );
       }
     } else if (_fingerDetector.phase == FingerWaitPhase.baseline && mounted) {
@@ -565,7 +566,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       if (!_cameraController!.value.isRecordingVideo) {
         if (widget.flow == RecordingFlow.learn ||
             widget.flow == RecordingFlow.protocol) {
-          Navigator.pop(context);
+          final canReturn = await waitForSessionStep(context);
+          if (canReturn && mounted) Navigator.pop(context);
           return;
         }
         await _handleSessionFailure(_l10n.recordingInterrupted);
@@ -580,7 +582,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       if (!mounted || request != _startRequest) return;
       if (widget.flow == RecordingFlow.learn ||
           widget.flow == RecordingFlow.protocol) {
-        if (mounted) Navigator.pop(context);
+        final canReturn = await waitForSessionStep(context);
+        if (canReturn && mounted) Navigator.pop(context);
         return;
       }
       await _handleSessionFailure(_l10n.recordingErrorRetry);
@@ -607,6 +610,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       countingWindow: countingWindow,
     );
     if (!mounted) return;
+    final canReturn = await waitForSessionStep(context);
+    if (!canReturn || !mounted) return;
 
     if (uploadResult == null) {
       if (widget.flow == RecordingFlow.learn ||
@@ -789,12 +794,12 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     final caption = _isAwaitingFinger && _showFrameFailure
         ? l10n.cameraFrameFailure
         : _showWrongCameraHint
-        ? RecordingFingerCopy.wrongCameraHint(l10n)
-        : _isAwaitingFinger
-            ? (_statusMessage.isNotEmpty
-                ? _statusMessage
-                : RecordingFingerCopy.waitingFingerHint(l10n))
-            : (_statusMessage.isNotEmpty ? _statusMessage : _idleCaption);
+            ? RecordingFingerCopy.wrongCameraHint(l10n)
+            : _isAwaitingFinger
+                ? (_statusMessage.isNotEmpty
+                    ? _statusMessage
+                    : RecordingFingerCopy.waitingFingerHint(l10n))
+                : (_statusMessage.isNotEmpty ? _statusMessage : _idleCaption);
 
     return RecordingCaptureBody(
       caption: caption,

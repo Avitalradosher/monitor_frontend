@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:heart_feedback/promo/promo_config.dart';
-import 'package:heart_feedback/promo/promo_score_preview.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:heart_feedback/l10n/l10n.dart';
 
@@ -37,16 +35,6 @@ class PrepIconBar extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-        if (promoMode)
-          IconButton(
-            tooltip: l10n.localeName.startsWith('he')
-                ? 'תצוגה מקדימה של הציון'
-                : 'Score preview',
-            onPressed: () => openPromoScorePreview(context),
-            icon: const Icon(Icons.image_outlined),
-            color: _color,
-            iconSize: iconSize,
-          ),
         _iconBtn(
           tooltip: l10n.prepProfile,
           onPressed: onProfile,

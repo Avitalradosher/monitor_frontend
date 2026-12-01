@@ -131,4 +131,4 @@ String formatIsraelWall(DateTime date, TimeOfDay time) {
 }
 
 int durationMinutesForTrailStep(int trailStep) =>
-    (trailStep == 1 || trailStep == 10) ? 10 : 2;
+    (trailStep == 1 || trailStep == 10) ? 5 : 2;

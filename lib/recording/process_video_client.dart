@@ -23,6 +23,7 @@ Future<Map<String, dynamic>?> processVideo({
     'POST',
     Uri.parse('$processVideoApiBase/process_video'),
   );
+  request.fields['include_vitals'] = 'false';
   request.files.add(await http.MultipartFile.fromPath('video', filePath));
   if (recordingStartedAtUtc != null) {
     request.fields['recording_started_at'] =
@@ -41,7 +42,7 @@ Future<Map<String, dynamic>?> processVideo({
     final response = await http.Response.fromStream(streamedResponse).timeout(
       BackendConnection.processVideoTimeout,
     );
-    debugPrint('process_video: ${response.statusCode} ${response.body}');
+    debugPrint('process_video: ${response.statusCode}');
 
     if (response.statusCode == 200) {
       final decoded = json.decode(response.body);

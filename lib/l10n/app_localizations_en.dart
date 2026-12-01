@@ -186,10 +186,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postAssessmentTitle => 'Post assessment';
 
   @override
-  String get assessmentSessionHeaderPre => 'Session 1 — Pre assessment';
+  String get assessmentSessionHeaderPre => 'Step 1 — Pre assessment';
 
   @override
-  String get assessmentSessionHeaderPost => 'Session 10 — Post assessment';
+  String get assessmentSessionHeaderPost => 'Step 10 — Final assessment';
 
   @override
   String get leaveSessionTitle => 'Leave this session?';
@@ -236,7 +236,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assessmentGateBody =>
-      'This session has 12 steps and lasts around 10 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.';
+      'This session has 9 rounds and lasts around 5 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.';
 
   @override
   String get assessmentStep1Body =>
@@ -244,15 +244,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assessmentAfterStep1Body =>
-      'Repeat for four rounds of different lengths. Count between the beeps. Keep still until you are told to lift your finger.';
+      'Repeat for two more rounds of different lengths. Count between the beeps. Keep still until you are told to lift your finger.';
 
   @override
   String get assessmentHalfwayMatchBody =>
       'Next: six rhythm matches. Feel your heartbeat during each measurement—no counting or beeps. Wait for the voice, then match the rhythm.';
-
-  @override
-  String get assessmentRelaxBody =>
-      'Relax for one minute. No counting or beeps. Keep your finger still until you are told to lift it.';
 
   @override
   String get assessmentGoodJob => 'Good job';
@@ -294,8 +290,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextAction => 'Next';
 
   @override
-  String practiceSessionHeader(int number) {
-    return 'Session $number';
+  String practiceStageHeader(String ordinal, int number) {
+    String _temp0 = intl.Intl.selectLogic(
+      ordinal,
+      {
+        'first': 'Step 2 — First practice',
+        'second': 'Step 3 — Second practice',
+        'third': 'Step 4 — Third practice',
+        'fourth': 'Step 5 — Fourth practice',
+        'fifth': 'Step 6 — Fifth practice',
+        'sixth': 'Step 7 — Sixth practice',
+        'seventh': 'Step 8 — Seventh practice',
+        'eighth': 'Step 9 — Eighth practice',
+        'other': 'Practice $number',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1018,7 +1028,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trailCoachBubble1 =>
-      'There are 10 steps to do in 2 weeks. The first and last take about 10 minutes each; the others about 2 minutes.';
+      'There are 10 steps to do in 2 weeks. The first and last take about 5 minutes each; the others about 2 minutes.';
 
   @override
   String get trailCoachBubble2 =>
@@ -1100,7 +1110,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timingIntro =>
-      'You need to finish 10 sessions of the game in 2 weeks. The first and last sessions are approximately 10 minutes each; the others are approximately 2 minutes each.';
+      'You need to finish 10 trail steps in 2 weeks. The first and last steps are approximately 5 minutes each; the others are approximately 2 minutes each.';
 
   @override
   String get timingNotificationsHint =>
@@ -1132,7 +1142,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get timingSessionKindPre => 'PRE assessment (~10 min)';
+  String get timingSessionKindPre => 'PRE assessment (~5 min)';
 
   @override
   String timingSessionKindTraining(int number) {
@@ -1140,7 +1150,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get timingSessionKindPost => 'POST assessment (~10 min)';
+  String get timingSessionKindPost => 'POST assessment (~5 min)';
 
   @override
   String get timingPickDate => 'Date';

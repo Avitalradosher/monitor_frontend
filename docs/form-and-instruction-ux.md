@@ -15,4 +15,4 @@ Reminder switches default off; choosing a time enables that session. Finish sche
 
 Device checks: verify keyboard Next and phone-pad accessory on iOS/Android, Hebrew layout at large text sizes, actual notification permission denial and delivery, and both spoken counting cues.
 
-Compatibility: the existing server and SQL check constraint accept 7 minutes for assessment schedule metadata, so the payload retains 7 while the UI and notification copy display the current 10-minute estimate. Update both server validation and the SQL constraint before changing this wire value.
+Assessment reminders and schedule payloads use five minutes for trail steps 1 and 10. The other steps use two minutes. Existing device notifications update when the schedule is saved again.

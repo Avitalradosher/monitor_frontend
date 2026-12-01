@@ -168,9 +168,7 @@ class _SessionTimingScreenState extends State<SessionTimingScreen> {
         'enabled': s.enabled,
         'scheduled_at_utc': utc.toIso8601String(),
         'local_wall_time': formatIsraelWall(s.date, s.time),
-        // Existing server/SQL schema uses 7 for assessment schedule metadata.
-        // User-facing estimates and reminder copy remain 10 minutes.
-        'duration_minutes': (s.trailStep == 1 || s.trailStep == 10) ? 7 : 2,
+        'duration_minutes': durationMinutesForTrailStep(s.trailStep),
         'timezone_id': SessionReminderService.israelTz,
       };
     }).toList();

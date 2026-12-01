@@ -185,10 +185,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get postAssessmentTitle => 'הערכה מסכמת';
 
   @override
-  String get assessmentSessionHeaderPre => 'תרגול 1 — הערכה מקדימה';
+  String get assessmentSessionHeaderPre => 'שלב 1 — הערכה מקדימה';
 
   @override
-  String get assessmentSessionHeaderPost => 'תרגול 10 — הערכה מסכמת';
+  String get assessmentSessionHeaderPost => 'שלב 10 — הערכת סיום';
 
   @override
   String get leaveSessionTitle => 'לצאת מהתרגול?';
@@ -235,7 +235,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get assessmentGateBody =>
-      'בתרגול זה יש 12 שלבים והוא נמשך כ־10 דקות.\n\nשימו לב: אחרי שמתחילים אי אפשר לסגור את התרגול — אחרת תצטרכו להתחיל מההתחלה.';
+      'בהערכה זו יש 9 סבבים והיא נמשכת כ־5 דקות.\n\nשימו לב: אחרי שמתחילים אי אפשר לסגור את ההערכה — אחרת תצטרכו להתחיל מההתחלה.';
 
   @override
   String get assessmentStep1Body =>
@@ -243,15 +243,11 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get assessmentAfterStep1Body =>
-      'חזרו על המשימה בארבעה סבבים באורכים שונים. ספרו בין הצפצופים. הישארו בלי לזוז עד להנחיה להרים את האצבע.';
+      'חזרו על המשימה בשני סבבים נוספים באורכים שונים. ספרו בין הצפצופים. הישארו בלי לזוז עד להנחיה להרים את האצבע.';
 
   @override
   String get assessmentHalfwayMatchBody =>
       'כעת: שש התאמות קצב. הרגישו את פעימות הלב בזמן המדידה — בלי לספור ובלי צפצופים. המתינו להנחיה הקולית ואז התאימו את הקצב.';
-
-  @override
-  String get assessmentRelaxBody =>
-      'הירגעו למשך דקה. בלי לספור ובלי צפצופים. השאירו את האצבע יציבה עד להנחיה להרים אותה.';
 
   @override
   String get assessmentGoodJob => 'כל הכבוד';
@@ -293,8 +289,22 @@ class AppLocalizationsHe extends AppLocalizations {
   String get nextAction => 'הבא';
 
   @override
-  String practiceSessionHeader(int number) {
-    return 'תרגול $number';
+  String practiceStageHeader(String ordinal, int number) {
+    String _temp0 = intl.Intl.selectLogic(
+      ordinal,
+      {
+        'first': 'שלב 2 — תרגול ראשון',
+        'second': 'שלב 3 — תרגול שני',
+        'third': 'שלב 4 — תרגול שלישי',
+        'fourth': 'שלב 5 — תרגול רביעי',
+        'fifth': 'שלב 6 — תרגול חמישי',
+        'sixth': 'שלב 7 — תרגול שישי',
+        'seventh': 'שלב 8 — תרגול שביעי',
+        'eighth': 'שלב 9 — תרגול שמיני',
+        'other': 'תרגול $number',
+      },
+    );
+    return '$_temp0';
   }
 
   @override
@@ -1008,7 +1018,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trailCoachBubble1 =>
-      'יש 10 שלבים להשלים תוך שבועיים. הראשון והאחרון אורכים כ־10 דקות כל אחד; האחרים כ־2 דקות.';
+      'יש 10 שלבים להשלים תוך שבועיים. הראשון והאחרון אורכים כ־5 דקות כל אחד; האחרים כ־2 דקות.';
 
   @override
   String get trailCoachBubble2 =>
@@ -1087,7 +1097,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get timingIntro =>
-      'צריך לסיים 10 תרגולים של המשחק תוך שבועיים. התרגול הראשון והאחרון אורכים כ־10 דקות כל אחד; האחרים כ־2 דקות כל אחד.';
+      'צריך להשלים 10 שלבים תוך שבועיים. השלב הראשון והאחרון אורכים כ־5 דקות כל אחד; האחרים כ־2 דקות כל אחד.';
 
   @override
   String get timingNotificationsHint =>
@@ -1117,7 +1127,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get timingSessionKindPre => 'הערכה מקדימה (~10 דק׳)';
+  String get timingSessionKindPre => 'הערכה מקדימה (~5 דק׳)';
 
   @override
   String timingSessionKindTraining(int number) {
@@ -1125,7 +1135,7 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get timingSessionKindPost => 'הערכה מסכמת (~10 דק׳)';
+  String get timingSessionKindPost => 'הערכת סיום (~5 דק׳)';
 
   @override
   String get timingPickDate => 'תאריך';

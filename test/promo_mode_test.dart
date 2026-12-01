@@ -1,5 +1,4 @@
 import 'package:heart_feedback/prep/prep_icon_bar.dart';
-import 'package:heart_feedback/game/score_reveal_screen.dart';
 import 'package:heart_feedback/promo/promo_monitor_screen.dart';
 import 'package:heart_feedback/protocols/protocol_round_footer.dart';
 import 'dart:math' as math;
@@ -52,8 +51,7 @@ void main() {
       return null;
     });
   });
-  testWidgets('promo menu previews a chosen score and returns to menu',
-      (tester) async {
+  testWidgets('the trail menu omits the filming score preview', (tester) async {
     await tester.pumpWidget(host(Scaffold(
       bottomNavigationBar: PrepIconBar(
         onProfile: () {},
@@ -62,27 +60,7 @@ void main() {
         onTiming: () {},
       ),
     )));
-    final button = find.byTooltip('Score preview');
-    if (!promoMode) {
-      expect(button, findsNothing);
-      return;
-    }
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    tester.widget<Slider>(find.byType(Slider)).onChanged!(97);
-    await tester.pump();
-    await tester.tap(find.text('Preview'));
-    await tester.pumpAndSettle();
-    expect(
-        tester
-            .widget<ScoreRevealScreen>(find.byType(ScoreRevealScreen))
-            .roundScore,
-        97);
-    await tester.tap(find.byIcon(Icons.arrow_back));
-    await tester.pumpAndSettle();
-    expect(find.byType(ScoreRevealScreen), findsNothing);
-    expect(button, findsOneWidget);
-    expect(tester.takeException(), isNull);
+    expect(find.byTooltip('Score preview'), findsNothing);
   });
   test('accent and recording mode configuration', () {
     expect(AppColors.accent, const Color(0xFF55C5CC));
