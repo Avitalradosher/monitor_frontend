@@ -1,16 +1,32 @@
-# monitor_heart_frontend
+# Monitor frontend
 
-A new Flutter project.
+Flutter mobile app for heartbeat perception training, with English and Hebrew localization. The companion API lives in `../heart_monitor_backend`.
 
-## Getting Started
+## Run and verify
 
-This project is a starting point for a Flutter application.
+Use the Flutter SDK compatible with `pubspec.yaml` and the committed lockfile:
 
-A few resources to get you started if this is your first Flutter project:
+```sh
+flutter pub get
+flutter run
+flutter analyze
+flutter test
+```
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+Camera/flash capture, audio, sound-state checks, and local notifications need device verification. Unit tests do not establish on-device behavior. iOS also requires Xcode and CocoaPods.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Current application
+
+`lib/main.dart` initializes locale, reminders, and audio, then launches `shell/app.dart`. Language selection and welcome lead to the preparation screen and forest trail.
+
+Preparation requires profile, before questionnaire, camera identification, and successful pulse practice. Reminder scheduling is available from the bottom menu; it is not one of the four mandatory preparation steps.
+
+The trail has ten steps: PRE assessment, eight training sessions, POST assessment. During external QA, Profile selects Regular (PPG) or Control (audio) training; new installations default to Regular. Both groups use the same assessments. Progress is fetched/saved through `/data/*`; local preferences cache progress and preparation settings.
+
+The API base URL is in `lib/recording/process_video_client.dart`. Both video uploads and experiment requests use that Azure App Service host. Startup/resume warms the backend. Local backend development requires changing that base URL to a device-accessible server address.
+
+QA skip menus and training-mode overrides are active in debug builds or with `--dart-define=QA_SKIP=true`; these are reachable development controls.
+
+See [module map](lib/README.md), [study protocol](docs/protocol.md), and the backend's `docs/experiment-db.md` for persistence setup.
+
+For private Android APK builds, signing, and the device checklist, see [Android preparation](docs/android-preparation.md).

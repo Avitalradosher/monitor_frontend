@@ -36,6 +36,11 @@
 	<string>This app needs access to devices on your local network.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>microphone</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

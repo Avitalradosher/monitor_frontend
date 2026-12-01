@@ -1,30 +1,40 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:monitor_heart_frontend/main.dart';
+import 'package:heart_feedback/shell/app.dart';
+import 'package:heart_feedback/shell/locale_controller.dart';
+import 'package:heart_feedback/shell/language_onboarding_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:heart_feedback/shell/selection_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
+  testWidgets('first launch shows language onboarding', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await LocaleController.instance.load();
     await tester.pumpWidget(const MyApp());
-
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
-
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
     await tester.pump();
+    expect(find.byType(LanguageOnboardingScreen), findsOneWidget);
+    expect(find.byType(SelectionScreen), findsNothing);
+    // Widget tests return HTTP 400; let all warmup retry timers finish.
+    for (var attempt = 0; attempt < 3; attempt++) {
+      await tester.pump(const Duration(seconds: 2));
+    }
+  });
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+  testWidgets('app builds and welcome navigates to selection',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({'app_locale_code': 'en'});
+    await LocaleController.instance.load();
+    tester.view.physicalSize = const Size(1080, 1920);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MyApp());
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SelectionScreen), findsOneWidget);
+    for (var attempt = 0; attempt < 3; attempt++) {
+      await tester.pump(const Duration(seconds: 2));
+    }
   });
 }
