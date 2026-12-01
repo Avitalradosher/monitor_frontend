@@ -1,4 +1,11 @@
 {
+  "researchAdminOnly": "Research administrator only",
+  "researchAdminPassword": "Research administrator password",
+  "researchAdminActivate": "Activate",
+  "researchAdminExit": "Exit administrator mode",
+  "researchAdminBackToPrep": "Back to preparation",
+  "researchAdminError": "Could not change administrator mode. Check the password and connection.",
+  "researchAdminDataNotice": "Activating marks all data for this participant, including existing data, for exclusion from the study.",
   "profileGroup": "Group",
   "profileGroupRegular": "Regular",
   "profileGroupControl": "Control",

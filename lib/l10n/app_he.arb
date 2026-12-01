@@ -1,4 +1,11 @@
 {
+  "researchAdminOnly": "למנהל המחקר בלבד",
+  "researchAdminPassword": "סיסמת מנהל המחקר",
+  "researchAdminActivate": "הפעלה",
+  "researchAdminExit": "יציאה ממצב ניהול",
+  "researchAdminBackToPrep": "חזרה להכנה",
+  "researchAdminError": "לא ניתן לעדכן את מצב הניהול. יש לבדוק את הסיסמה ואת החיבור.",
+  "researchAdminDataNotice": "ההפעלה תסמן את כל נתוני המשתתף, כולל נתונים שנשמרו בעבר, להחרגה מהמחקר.",
   "profileGroup": "קבוצה",
   "profileGroupRegular": "רגילה",
   "profileGroupControl": "ביקורת",

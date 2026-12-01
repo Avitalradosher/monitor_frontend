@@ -38,6 +38,9 @@ class TrailMap extends StatefulWidget {
   /// Hidden double-tap shortcut; the parent decides whether to unlock or enter.
   final void Function(int trailStep)? onQaEnterStep;
 
+  /// Single-tap stage selection in research administrator mode.
+  final ValueChanged<int>? onSelectStep;
+
   const TrailMap({
     super.key,
     required this.currentSession,
@@ -55,6 +58,7 @@ class TrailMap extends StatefulWidget {
     this.tomorrowHintStep,
     this.tomorrowHintText,
     this.onQaEnterStep,
+    this.onSelectStep,
   });
 
   @override
@@ -428,7 +432,8 @@ class TrailMapState extends State<TrailMap>
       final hasScore = widget.sessionScores[trailStep] != null;
       final completedOrCurrent = trailStep <= widget.currentSession;
       final hasKey = widget.nodeKeys.containsKey(trailStep);
-      final interactive = qa || (completedOrCurrent && hasScore);
+      final interactive =
+          widget.onSelectStep != null || qa || (completedOrCurrent && hasScore);
 
       // Always place anchors for coach keys; only interactive when allowed.
       if (!interactive && !hasKey && trailStep != widget.currentSession + 1)
@@ -448,9 +453,11 @@ class TrailMapState extends State<TrailMap>
             child: interactive
                 ? GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onTap: completedOrCurrent && hasScore
-                        ? () => _toggleScoreBubble(trailStep)
-                        : null,
+                    onTap: widget.onSelectStep != null
+                        ? () => widget.onSelectStep!(trailStep)
+                        : completedOrCurrent && hasScore
+                            ? () => _toggleScoreBubble(trailStep)
+                            : null,
                     onDoubleTap:
                         qa ? () => widget.onQaEnterStep!(trailStep) : null,
                     child: const SizedBox.expand(),

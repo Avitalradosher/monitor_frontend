@@ -9,6 +9,29 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get researchAdminOnly => 'Research administrator only';
+
+  @override
+  String get researchAdminPassword => 'Research administrator password';
+
+  @override
+  String get researchAdminActivate => 'Activate';
+
+  @override
+  String get researchAdminExit => 'Exit administrator mode';
+
+  @override
+  String get researchAdminBackToPrep => 'Back to preparation';
+
+  @override
+  String get researchAdminError =>
+      'Could not change administrator mode. Check the password and connection.';
+
+  @override
+  String get researchAdminDataNotice =>
+      'Activating marks all data for this participant, including existing data, for exclusion from the study.';
+
+  @override
   String get profileGroup => 'Group';
 
   @override

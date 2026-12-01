@@ -14,11 +14,11 @@ class ExperimentStore extends ChangeNotifier {
   static const _cacheKey = 'experiment_progress_v1';
 
   ExperimentProgress? _progress;
-  bool _bootstrapping = false;
+  Future<ExperimentProgress?>? _bootstrapRequest;
   String? _lastError;
 
   ExperimentProgress? get progress => _progress;
-  bool get isBootstrapping => _bootstrapping;
+  bool get isBootstrapping => _bootstrapRequest != null;
   String? get lastError => _lastError;
 
   Future<String> clientInstallId() =>
@@ -44,9 +44,11 @@ class ExperimentStore extends ChangeNotifier {
   }
 
   /// Create or restore participant/trial on the server.
-  Future<ExperimentProgress?> bootstrap() async {
-    if (_bootstrapping) return _progress;
-    _bootstrapping = true;
+  Future<ExperimentProgress?> bootstrap() {
+    return _bootstrapRequest ??= Future.microtask(_bootstrap);
+  }
+
+  Future<ExperimentProgress?> _bootstrap() async {
     notifyListeners();
     try {
       await loadCached();
@@ -60,9 +62,19 @@ class ExperimentStore extends ChangeNotifier {
       notifyListeners();
       return _progress;
     } finally {
-      _bootstrapping = false;
+      _bootstrapRequest = null;
       notifyListeners();
     }
+  }
+
+  Future<String?> activateResearchAdmin(String password) async {
+    final participant = _progress ?? await bootstrap();
+    if (participant == null) return null;
+    final id = await clientInstallId();
+    if (!await ExperimentApi.instance.activateResearchAdmin(id, password)) {
+      return null;
+    }
+    return participant.trainingMode;
   }
 
   Future<ExperimentProgress?> refresh() async {
@@ -137,7 +149,6 @@ class ExperimentStore extends ChangeNotifier {
     required String firstName,
     required String lastName,
     required String phone,
-    String? trainingMode,
   }) async {
     if (_progress == null) await bootstrap();
     if (_progress == null) return false;
@@ -147,10 +158,8 @@ class ExperimentStore extends ChangeNotifier {
       firstName: firstName,
       lastName: lastName,
       phone: phone,
-      trainingMode: trainingMode,
     );
-    if (remote != null &&
-        (trainingMode == null || remote.trainingMode == trainingMode)) {
+    if (remote != null) {
       await _persist(remote);
       return true;
     }

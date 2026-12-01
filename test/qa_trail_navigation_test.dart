@@ -1,4 +1,6 @@
 import 'package:heart_feedback/protocols/protocol_flow_screen.dart';
+import 'package:heart_feedback/protocols/control_protocol_flow_screen.dart';
+import 'package:heart_feedback/protocols/protocol_models.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -122,4 +124,66 @@ void main() {
         () => MockClient(
             (request) async => http.Response(jsonEncode(progress), 200)));
   });
+
+  testWidgets('admin selects any step after completion and uses the override',
+      (tester) async {
+    final progress = {
+      'participant_code': 'DEMO',
+      'trial_id': 1,
+      'status': 'completed',
+      'current_session': 8,
+      'trail_step': 10,
+      'has_pre_assessment': true,
+      'has_post_assessment': true,
+      'completed_session_numbers': [1, 2, 3, 4, 5, 6, 7, 8],
+      'training_mode': 'ppg',
+    };
+    SharedPreferences.setMockInitialValues({
+      'experiment_progress_v1': jsonEncode(progress),
+    });
+    final sessionWrites = <Map<String, dynamic>>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(host(
+          const ForestTrailHome(researchAdminTrainingMode: 'audio')));
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      var map = tester.widget<TrailMap>(find.byType(TrailMap));
+      expect(map.lockedSteps, isEmpty);
+      final node = find.byKey(const ValueKey('trail-node-5'));
+      await tester.ensureVisible(node);
+      await tester.pump();
+      await tester.tap(node);
+      await tester.pump(const Duration(milliseconds: 350));
+      map = tester.widget<TrailMap>(find.byType(TrailMap));
+      expect(map.ctaStep, 5);
+      map.onCtaPressed!();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final session = tester.widget<ControlProtocolFlowScreen>(
+          find.byType(ControlProtocolFlowScreen));
+      expect(session.sessionNumber, 4);
+      Navigator.of(tester.element(find.byType(ControlProtocolFlowScreen))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(sessionWrites, isEmpty);
+
+      tester.widget<TrailMap>(find.byType(TrailMap)).onCtaPressed!();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      Navigator.of(tester.element(find.byType(ControlProtocolFlowScreen)))
+          .pop(const ProtocolSessionResult(score: 75));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(sessionWrites.single['session_number'], 4);
+      expect(sessionWrites.single['score'], 75);
+      await tester.pumpWidget(const SizedBox());
+    }, () => MockClient((request) async {
+      if (request.url.path == '/data/sessions') {
+        sessionWrites.add(jsonDecode(request.body) as Map<String, dynamic>);
+      }
+      return http.Response(jsonEncode(progress), 200);
+    }));
+  });
+
 }

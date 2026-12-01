@@ -7,6 +7,7 @@ import 'package:heart_feedback/prep/profile_store.dart';
 import 'package:heart_feedback/shell/app_colors.dart';
 import 'package:heart_feedback/shell/locale_controller.dart';
 import 'package:heart_feedback/shell/qa_skip.dart';
+import 'package:heart_feedback/shell/research_admin_mode.dart';
 
 /// Prep step 1: first/last name, phone, then language.
 class ProfileScreen extends StatefulWidget {
@@ -22,7 +23,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _phoneCtrl = TextEditingController();
   final _focusNodes = List.generate(3, (_) => FocusNode());
   final _scroll = ScrollController();
-  String _trainingMode = 'ppg';
   bool _loading = true;
   bool _saving = false;
 
@@ -42,7 +42,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _firstCtrl.text = draft.firstName;
       _lastCtrl.text = draft.lastName;
       _phoneCtrl.text = draft.phone;
-      _trainingMode = ExperimentStore.instance.progress?.trainingMode ?? 'ppg';
       _loading = false;
     });
   }
@@ -79,7 +78,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       firstName: draft.firstName.trim(),
       lastName: draft.lastName.trim(),
       phone: draft.phone.trim(),
-      trainingMode: _trainingMode,
     );
     if (synced) await PrepProgressStore.instance.markProfileCompleted();
     if (!mounted) return;
@@ -118,10 +116,76 @@ class _ProfileScreenState extends State<ProfileScreen> {
     await _save();
   }
 
+  Future<void> _activateResearchAdmin() async {
+    setState(() => _saving = true);
+    var entered = '';
+    final password = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        final l10n = context.l10n;
+        return AlertDialog(
+          title: Text(l10n.researchAdminOnly),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.researchAdminDataNotice),
+              TextField(
+                obscureText: true,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration:
+                    InputDecoration(labelText: l10n.researchAdminPassword),
+                onChanged: (value) => entered = value,
+                onSubmitted: (value) => Navigator.of(context).pop(value),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(entered),
+              child: Text(l10n.researchAdminActivate),
+            ),
+          ],
+        );
+      },
+    );
+    if (!mounted) return;
+    final mode = password == null || password.isEmpty
+        ? null
+        : await ExperimentStore.instance.activateResearchAdmin(password);
+    final enabled =
+        mode != null && await ResearchAdminMode.instance.setTrainingMode(mode);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!enabled && password != null) _showResearchAdminError();
+  }
+
+  Future<void> _changeResearchAdminMode(String? mode) async {
+    final admin = ResearchAdminMode.instance;
+    if (_saving || !admin.isActive) return;
+    setState(() => _saving = true);
+    final saved =
+        mode == null ? await admin.exit() : await admin.setTrainingMode(mode);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (!saved) _showResearchAdminError();
+  }
+
+  void _showResearchAdminError() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(context.l10n.researchAdminError)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final controller = LocaleController.instance;
+    final admin = ResearchAdminMode.instance;
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -214,30 +278,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       selected: code == 'he',
                       onTap: () => controller.setLocale(const Locale('he')),
                     ),
-                    const SizedBox(height: 28),
-                    Text(l10n.profileGroup,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: AppType.body,
-                            fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 16),
-                    _ChoiceTile(
-                      key: const ValueKey('profile-group-regular'),
-                      title: l10n.profileGroupRegular,
-                      selected: _trainingMode == 'ppg',
-                      onTap: _saving
-                          ? null
-                          : () => setState(() => _trainingMode = 'ppg'),
-                    ),
-                    const SizedBox(height: 12),
-                    _ChoiceTile(
-                      key: const ValueKey('profile-group-control'),
-                      title: l10n.profileGroupControl,
-                      selected: _trainingMode == 'audio',
-                      onTap: _saving
-                          ? null
-                          : () => setState(() => _trainingMode = 'audio'),
-                    ),
                     const SizedBox(height: 32),
                     ConstrainedBox(
                       constraints: const BoxConstraints(
@@ -254,6 +294,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 24),
+                    if (admin.isActive) ...[
+                      SwitchListTile(
+                        key: const ValueKey('research-admin-group'),
+                        title: Text(l10n.profileGroup),
+                        subtitle: Text(admin.trainingMode == 'audio'
+                            ? l10n.profileGroupControl
+                            : l10n.profileGroupRegular),
+                        value: admin.trainingMode == 'audio',
+                        onChanged: _saving
+                            ? null
+                            : (audio) => _changeResearchAdminMode(
+                                audio ? 'audio' : 'ppg'),
+                      ),
+                      TextButton(
+                        onPressed: _saving
+                            ? null
+                            : () => _changeResearchAdminMode(null),
+                        child: Text(l10n.researchAdminExit),
+                      ),
+                    ] else
+                      TextButton(
+                        onPressed: _saving ? null : _activateResearchAdmin,
+                        child: Text(l10n.researchAdminOnly),
+                      ),
                   ],
                 );
               },
@@ -313,7 +378,6 @@ class _ChoiceTile extends StatelessWidget {
   final VoidCallback? onTap;
 
   const _ChoiceTile({
-    super.key,
     required this.title,
     required this.selected,
     required this.onTap,

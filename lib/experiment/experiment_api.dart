@@ -37,6 +37,25 @@ class ExperimentApi {
     }
   }
 
+  Future<bool> activateResearchAdmin(
+      String clientInstallId, String password) async {
+    try {
+      final response = await http
+          .post(
+            _uri('/data/research-admin/activate'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode(
+                {'client_install_id': clientInstallId, 'password': password}),
+          )
+          .timeout(_timeout);
+      if (response.statusCode != 200) return false;
+      final data = jsonDecode(response.body);
+      return data is Map<String, dynamic> && data['is_research_admin'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<ExperimentProgress?> fetchProgress(String clientInstallId) async {
     try {
       final response = await http
@@ -131,7 +150,6 @@ class ExperimentApi {
     String? phone,
     String? name,
     int? age,
-    String? trainingMode,
   }) async {
     try {
       final response = await http
@@ -145,7 +163,6 @@ class ExperimentApi {
               if (phone != null) 'phone': phone,
               if (name != null) 'name': name,
               if (age != null) 'age': age,
-              if (trainingMode != null) 'training_mode': trainingMode,
             }),
           )
           .timeout(_timeout);

@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:heart_feedback/calibration/pulse_guide_step_image.dart';
 import 'package:heart_feedback/experiment/experiment_store.dart';
 import 'package:heart_feedback/shell/profile_screen.dart';
+import 'package:heart_feedback/shell/research_admin_mode.dart';
+import 'package:heart_feedback/shell/selection_screen.dart';
+import 'package:heart_feedback/game/forest_trail_screen.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -22,15 +25,14 @@ Map<String, dynamic> progress(String mode) => {
     };
 
 void main() {
-  test('first profile save bootstraps then saves the selected group', () async {
+  test('first profile save bootstraps and keeps the server group', () async {
     SharedPreferences.setMockInitialValues({});
     final paths = <String>[];
     await http.runWithClient(() async {
       final saved = await ExperimentStore.instance.updateParticipantProfile(
           firstName: 'QA',
           lastName: 'Tester',
-          phone: '0500000000',
-          trainingMode: 'audio');
+          phone: '0500000000');
       expect(saved, isTrue);
       expect(paths.indexOf('/data/bootstrap'),
           lessThan(paths.indexOf('/data/participants/me')));
@@ -45,81 +47,101 @@ void main() {
               paths.add(request.url.path);
               if (request.url.path == '/') return http.Response('OK', 200);
               if (request.method == 'PATCH') {
-                expect(jsonDecode(request.body)['training_mode'], 'audio');
+                expect(jsonDecode(request.body), isNot(contains('training_mode')));
                 return http.Response(jsonEncode(progress('audio')), 200);
               }
-              return http.Response(jsonEncode(progress('ppg')), 200);
+              return http.Response(jsonEncode(progress('audio')), 200);
             }));
   });
 
-  test(
-      'a backend that ignores the selected group is not treated as a successful save',
-      () async {
+  testWidgets('profile admin activation persists only after server approval',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'experiment_progress_v1': jsonEncode(progress('audio')),
+    });
+    final admin = ResearchAdminMode.instance;
+    await admin.load();
+    await ExperimentStore.instance.loadCached();
+    var responseCode = 401;
     await http.runWithClient(() async {
-      final saved = await ExperimentStore.instance.updateParticipantProfile(
-          firstName: 'QA',
-          lastName: 'Tester',
-          phone: '0500000000',
-          trainingMode: 'audio');
-      expect(saved, isFalse);
-    },
-        () => MockClient(
-            (_) async => http.Response(jsonEncode(progress('ppg')), 200)));
+      await tester.pumpWidget(host(const ProfileScreen()));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('research-admin-group')), findsNothing);
+
+      Future<void> submit() async {
+        final entry = find.text('Research administrator only');
+        await tester.scrollUntilVisible(entry, 250,
+            scrollable: find.byType(Scrollable).first);
+        await tester.tap(entry);
+        await tester.pumpAndSettle();
+        final input = find.descendant(
+            of: find.byType(AlertDialog), matching: find.byType(TextField));
+        expect(tester.widget<TextField>(input).obscureText, isTrue);
+        await tester.enterText(input, 'test-password');
+        await tester.tap(find.text('Activate'));
+        await tester.pumpAndSettle();
+      }
+
+      await submit();
+      expect(admin.isActive, isFalse);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      responseCode = 503;
+      await submit();
+      expect(admin.isActive, isFalse);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      responseCode = 200;
+      await submit();
+      expect(admin.trainingMode, 'audio');
+      final toggle = find.byKey(const ValueKey('research-admin-group'));
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      await admin.load();
+      expect(admin.trainingMode, 'ppg');
+      expect(ExperimentStore.instance.progress!.trainingMode, 'audio');
+      final exit = find.text('Exit administrator mode');
+      await tester.ensureVisible(exit);
+      await tester.tap(exit);
+      await tester.pumpAndSettle();
+      await admin.load();
+      expect(admin.isActive, isFalse);
+    }, () => MockClient((request) async {
+      expect(request.url.path, '/data/research-admin/activate');
+      expect(jsonDecode(request.body)['password'], 'test-password');
+      return http.Response(jsonEncode({'is_research_admin': true}), responseCode);
+    }));
+  });
+
+  testWidgets('admin can leave preparation unfinished and return to it',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final admin = ResearchAdminMode.instance;
+    await admin.load();
+    final serverProgress = jsonEncode(progress('ppg'));
+    await http.runWithClient(() async {
+      await tester.pumpWidget(host(const SelectionScreen()));
+      await tester.pumpAndSettle();
+      final start = find.byType(ElevatedButton);
+      expect(tester.widget<ElevatedButton>(start).onPressed, isNull);
+
+      await admin.setTrainingMode('ppg');
+      await tester.pumpWidget(host(const SelectionScreen(key: ValueKey('admin'))));
+      await tester.pumpAndSettle();
+      expect(tester.widget<ElevatedButton>(start).onPressed, isNotNull);
+      await tester.tap(start);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ForestTrailHome), findsOneWidget);
+      await tester.tap(find.text('Back to preparation'));
+      await tester.pump();
+      expect(find.byType(ForestTrailHome), findsNothing);
+      await admin.exit();
+    }, () => MockClient((request) async => http.Response(serverProgress, 200)));
   });
 
   for (final language in ['en', 'he']) {
-    testWidgets('$language profile shows and saves external QA selection',
-        (tester) async {
-      SharedPreferences.setMockInitialValues({
-        'profile_first_name': 'QA',
-        'profile_last_name': 'Tester',
-        'profile_phone': '0500000000',
-        'experiment_progress_v1': jsonEncode(progress('ppg')),
-      });
-      await ExperimentStore.instance.loadCached();
-      String? requested;
-      await http.runWithClient(() async {
-        await tester.pumpWidget(host(
-            Builder(
-                builder: (context) => Scaffold(
-                      body: TextButton(
-                          onPressed: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                  builder: (_) => const ProfileScreen())),
-                          child: const Text('Open profile')),
-                    )),
-            language: language));
-        await tester.tap(find.text('Open profile'));
-        await tester.pumpAndSettle();
-        final control = find.byKey(const ValueKey('profile-group-control'));
-        await tester.scrollUntilVisible(control, 250,
-            scrollable: find
-                .descendant(
-                    of: find.byType(ListView),
-                    matching: find.byType(Scrollable))
-                .first);
-        await tester.tap(control);
-        await tester.pump();
-        expect(
-            find.descendant(
-                of: control, matching: find.byIcon(Icons.radio_button_checked)),
-            findsOneWidget);
-        final save = find.byType(ElevatedButton);
-        await tester.ensureVisible(save);
-        await tester.tap(save);
-        await tester.pumpAndSettle();
-        expect(requested, 'audio');
-        expect(find.text('Open profile'), findsOneWidget);
-        expect(ExperimentStore.instance.progress!.trainingMode, 'audio');
-        expect(
-            ExperimentStore.instance.progress!.completedSessionNumbers, [1, 2]);
-      },
-          () => MockClient((request) async {
-                requested = jsonDecode(request.body)['training_mode'] as String;
-                return http.Response(jsonEncode(progress(requested!)), 200);
-              }));
-    });
-
     testWidgets('$language image overview is a square with a Done action',
         (tester) async {
       var finished = false;

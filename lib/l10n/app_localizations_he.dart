@@ -9,6 +9,29 @@ class AppLocalizationsHe extends AppLocalizations {
   AppLocalizationsHe([String locale = 'he']) : super(locale);
 
   @override
+  String get researchAdminOnly => 'למנהל המחקר בלבד';
+
+  @override
+  String get researchAdminPassword => 'סיסמת מנהל המחקר';
+
+  @override
+  String get researchAdminActivate => 'הפעלה';
+
+  @override
+  String get researchAdminExit => 'יציאה ממצב ניהול';
+
+  @override
+  String get researchAdminBackToPrep => 'חזרה להכנה';
+
+  @override
+  String get researchAdminError =>
+      'לא ניתן לעדכן את מצב הניהול. יש לבדוק את הסיסמה ואת החיבור.';
+
+  @override
+  String get researchAdminDataNotice =>
+      'ההפעלה תסמן את כל נתוני המשתתף, כולל נתונים שנשמרו בעבר, להחרגה מהמחקר.';
+
+  @override
   String get profileGroup => 'קבוצה';
 
   @override

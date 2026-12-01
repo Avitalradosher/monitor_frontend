@@ -10,6 +10,7 @@ import 'package:heart_feedback/prep/prep_progress_store.dart';
 import 'package:heart_feedback/prep/session_timing_screen.dart';
 import 'package:heart_feedback/shell/app_colors.dart';
 import 'package:heart_feedback/shell/profile_screen.dart';
+import 'package:heart_feedback/shell/research_admin_mode.dart';
 
 class SelectionScreen extends StatefulWidget {
   const SelectionScreen({super.key});
@@ -54,6 +55,9 @@ class _SelectionScreenState extends State<SelectionScreen>
     setState(() {
       _status = status;
       _loadingPrep = false;
+      if (!status.isComplete && !ResearchAdminMode.instance.isActive) {
+        _showTrail = false;
+      }
       if (initial && status.isComplete) {
         _showTrail = true;
         _riseController.value = 1;
@@ -109,7 +113,7 @@ class _SelectionScreenState extends State<SelectionScreen>
   }
 
   Future<void> _startTraining() async {
-    if (!_status.isComplete) return;
+    if (!_status.isComplete && !ResearchAdminMode.instance.isActive) return;
     setState(() => _showTrail = true);
     await _riseController.forward(from: 0);
   }
@@ -148,6 +152,7 @@ class _SelectionScreenState extends State<SelectionScreen>
       );
     }
 
+    final adminMode = ResearchAdminMode.instance.trainingMode;
     if (_showTrail) {
       return AnimatedBuilder(
         animation: _riseController,
@@ -161,8 +166,18 @@ class _SelectionScreenState extends State<SelectionScreen>
         },
         child: ForestTrailHome(
           embedded: true,
-          bottomBarBuilder: (highlightTiming) =>
+          researchAdminTrainingMode: adminMode,
+          bottomBarBuilder: (highlightTiming) => Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (adminMode != null)
+                TextButton(
+                  onPressed: () => setState(() => _showTrail = false),
+                  child: Text(l10n.researchAdminBackToPrep),
+                ),
               _bottomBar(highlightTiming: highlightTiming),
+            ],
+          ),
           timingIconKey: _timingIconKey,
         ),
       );
@@ -272,7 +287,7 @@ class _SelectionScreenState extends State<SelectionScreen>
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 8, 22, 12),
               child: _StartTrainingButton(
-                unlocked: _status.isComplete,
+                unlocked: _status.isComplete || adminMode != null,
                 onPressed: _startTraining,
               ),
             ),

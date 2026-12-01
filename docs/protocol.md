@@ -4,7 +4,7 @@
 
 Language selection → welcome → preparation → forest trail. Four preparation requirements: profile, before appreciation questionnaire, camera identification, pulse practice. Reminder scheduling is available separately.
 
-Trail step 1 is PRE; steps 2–9 are training sessions 1–8; step 10 is POST. For the external-QA phase, new installations default to Regular (`ppg`); random assignment is disabled. Profile exposes Regular/Control choices in normal builds and saves `training_mode: ppg` or `audio` through `PATCH /data/participants/me`. Existing participants retain their saved group until changed. Both arms share preparation and assessments. Developer debug controls remain separate and may override training mode or skip steps.
+Trail step 1 is PRE; steps 2–9 are training sessions 1–8; step 10 is POST. The backend randomly assigns each new participant to Regular (`ppg`) or Control (`audio`) with equal probability and retains that assignment. Both arms share preparation and assessments. Research administrators can select either training flow locally and open any trail step. Their participant record is marked for exclusion from research analysis.
 
 ## PPG training
 

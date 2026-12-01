@@ -21,11 +21,11 @@ Camera/flash capture, audio, sound-state checks, and local notifications need de
 
 Preparation requires profile, before questionnaire, camera identification, and successful pulse practice. Reminder scheduling is available from the bottom menu; it is not one of the four mandatory preparation steps.
 
-The trail has ten steps: PRE assessment, eight training sessions, POST assessment. During external QA, Profile selects Regular (PPG) or Control (audio) training; new installations default to Regular. Both groups use the same assessments. Progress is fetched/saved through `/data/*`; local preferences cache progress and preparation settings.
+The trail has ten steps: PRE assessment, eight training sessions, POST assessment. The backend randomly assigns new participants to Regular (PPG) or Control (audio) training. The Profile page offers a local training override after research administrator activation. Both groups use the same assessments. Progress is fetched/saved through `/data/*`; local preferences cache progress and preparation settings.
 
 The API base URL is in `lib/recording/process_video_client.dart`. Both video uploads and experiment requests use that Azure App Service host. Startup/resume warms the backend. Local backend development requires changing that base URL to a device-accessible server address.
 
-QA skip menus and training-mode overrides are active in debug builds or with `--dart-define=QA_SKIP=true`; these are reachable development controls.
+Debug and explicitly enabled QA builds retain the trail double-tap shortcut. The research administrator mode uses the regular recording and assessment flows.
 
 See [module map](lib/README.md), [study protocol](docs/protocol.md), and the backend's `docs/experiment-db.md` for persistence setup.
 

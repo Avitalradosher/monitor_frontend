@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:heart_feedback/prep/session_reminder_service.dart';
 import 'package:heart_feedback/shell/app.dart';
 import 'package:heart_feedback/shell/locale_controller.dart';
+import 'package:heart_feedback/shell/research_admin_mode.dart';
 
 Future<void> _configureBeepAudio() async {
   await AudioPlayer.global.setAudioContext(
@@ -26,6 +27,7 @@ Future<void> _configureBeepAudio() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await LocaleController.instance.load();
+  await ResearchAdminMode.instance.load();
   try {
     await SessionReminderService.instance.ensureInitialized();
   } catch (_) {}

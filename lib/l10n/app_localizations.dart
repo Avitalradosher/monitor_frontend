@@ -98,6 +98,48 @@ abstract class AppLocalizations {
     Locale('he')
   ];
 
+  /// No description provided for @researchAdminOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Research administrator only'**
+  String get researchAdminOnly;
+
+  /// No description provided for @researchAdminPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Research administrator password'**
+  String get researchAdminPassword;
+
+  /// No description provided for @researchAdminActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate'**
+  String get researchAdminActivate;
+
+  /// No description provided for @researchAdminExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit administrator mode'**
+  String get researchAdminExit;
+
+  /// No description provided for @researchAdminBackToPrep.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to preparation'**
+  String get researchAdminBackToPrep;
+
+  /// No description provided for @researchAdminError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not change administrator mode. Check the password and connection.'**
+  String get researchAdminError;
+
+  /// No description provided for @researchAdminDataNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Activating marks all data for this participant, including existing data, for exclusion from the study.'**
+  String get researchAdminDataNotice;
+
   /// No description provided for @profileGroup.
   ///
   /// In en, this message translates to:

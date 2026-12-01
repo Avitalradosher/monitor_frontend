@@ -134,12 +134,14 @@ class ForestTrailHome extends StatefulWidget {
   final bool embedded;
   final Widget Function(bool highlightTiming)? bottomBarBuilder;
   final GlobalKey? timingIconKey;
+  final String? researchAdminTrainingMode;
 
   const ForestTrailHome({
     Key? key,
     this.embedded = false,
     this.bottomBarBuilder,
     this.timingIconKey,
+    this.researchAdminTrainingMode,
   }) : super(key: key);
 
   @override
@@ -152,7 +154,7 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
 
   Map<int, int> _sessionScores = {};
   Map<int, DateTime> _completedAt = {};
-  int? _qaSelectedStep;
+  int? _selectedStep;
   bool _loading = true;
   bool _busy = false;
 
@@ -166,6 +168,19 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
   final GlobalKey _mapKey = GlobalKey();
 
   ExperimentProgress? get _progress => ExperimentStore.instance.progress;
+
+  bool get _isResearchAdmin => widget.researchAdminTrainingMode != null;
+  bool get _showCoach => !_isResearchAdmin && _coachIndex > 0;
+
+  @override
+  void didUpdateWidget(covariant ForestTrailHome oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((oldWidget.researchAdminTrainingMode != null) != _isResearchAdmin) {
+      _selectedStep = null;
+      _tomorrowHintTimer?.cancel();
+      _tomorrowHintStep = null;
+    }
+  }
 
   @override
   void initState() {
@@ -233,7 +248,8 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
   }
 
   String _effectiveTrainingMode(ExperimentProgress progress) {
-    return QaOverrides.instance.effectiveTrainingMode(progress.trainingMode);
+    return widget.researchAdminTrainingMode ??
+        QaOverrides.instance.effectiveTrainingMode(progress.trainingMode);
   }
 
   Future<void> _markStepDoneLocally(int step) async {
@@ -256,18 +272,19 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
   }
 
   bool _isUnlocked(int step) {
+    if (_isResearchAdmin) return step >= 1 && step <= _totalSteps;
     final completed = _progress?.completedTrailSteps ?? 0;
     return TrailUnlockStore.instance.isStepUnlocked(
       step,
       completedAt: _completedAt,
       completedTrailSteps: completed,
-      qaBypass: qaTrailNavigationEnabled && _qaSelectedStep == step,
+      qaBypass: qaTrailNavigationEnabled && _selectedStep == step,
     );
   }
 
   Future<void> _runTrailStep(int step) async {
     if (_busy) return;
-    if (_coachIndex > 0) return;
+    if (_showCoach) return;
     final progress = _progress;
     if (progress == null) return;
     if (!_isUnlocked(step)) {
@@ -360,9 +377,9 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
 
   Future<void> _startNextStep() async {
     final progress = _progress;
-    if (progress == null || (progress.isCompleted && _qaSelectedStep == null))
+    if (progress == null || (progress.isCompleted && _selectedStep == null))
       return;
-    await _runTrailStep(_qaSelectedStep ?? progress.trailStep.clamp(1, 10));
+    await _runTrailStep(_selectedStep ?? progress.trailStep.clamp(1, 10));
   }
 
   Future<void> _advanceCoach() async {
@@ -374,20 +391,20 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     setState(() => _coachIndex += 1);
   }
 
-  Future<void> _onQaTrailStepTap(int trailStep) async {
-    if (!qaTrailNavigationEnabled || _busy || _coachIndex > 0) return;
+  void _selectTrailStep(int trailStep) {
+    if (_busy || _showCoach) return;
     final progress = _progress;
     if (progress == null) return;
     if (trailStep < 1 || trailStep > _totalSteps) return;
     _tomorrowHintTimer?.cancel();
     setState(() {
-      _qaSelectedStep = trailStep;
+      _selectedStep = trailStep;
       _tomorrowHintStep = null;
     });
   }
 
   String _footerLabel(AppLocalizations l10n, ExperimentProgress? progress) {
-    if (progress == null || (progress.isCompleted && _qaSelectedStep == null))
+    if (progress == null || (progress.isCompleted && _selectedStep == null))
       return l10n.allDone;
     return l10n.startSession;
   }
@@ -448,16 +465,16 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     final progress = _progress;
     final completed = progress?.completedTrailSteps ?? 0;
     final bool isFinished =
-        progress?.isCompleted == true && _qaSelectedStep == null;
+        progress?.isCompleted == true && _selectedStep == null;
     final l10n = context.l10n;
     final nextStep =
-        _qaSelectedStep ?? (isFinished ? -1 : (completed + 1).clamp(1, 10));
+        _selectedStep ?? (isFinished ? -1 : (completed + 1).clamp(1, 10));
     final locked = <int>{};
     for (var s = 1; s <= 10; s++) {
       if (!_isUnlocked(s) && s > completed) locked.add(s);
     }
     final nextLocked = nextStep > 0 && locked.contains(nextStep);
-    final highlightTiming = _coachIndex == 3;
+    final highlightTiming = _showCoach && _coachIndex == 3;
     final bottomBar = widget.bottomBarBuilder?.call(highlightTiming);
 
     return Scaffold(
@@ -472,7 +489,7 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
                 child: SafeArea(
                   bottom: false,
                   child: AbsorbPointer(
-                    absorbing: _coachIndex > 0,
+                    absorbing: _showCoach,
                     child: _buildHeader(
                       isFinished,
                       completed,
@@ -488,16 +505,16 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
                   key: _mapKey,
                   color: const Color(0xFF0A1A0A),
                   child: AbsorbPointer(
-                    absorbing: _coachIndex > 0,
+                    absorbing: _showCoach,
                     child: TrailMap(
                       currentSession: completed,
-                      activeStep: _qaSelectedStep,
+                      activeStep: _selectedStep,
                       totalSessions: _totalSteps,
                       sessionScores: _sessionScores,
                       experimentLabels: false,
                       lockedSteps: locked,
                       highlightSteps: {
-                        ..._coachHighlightSteps(),
+                        if (_showCoach) ..._coachHighlightSteps(),
                         if (_tomorrowHintStep != null) _tomorrowHintStep!,
                       },
                       nodeKeys: {
@@ -521,8 +538,11 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
                       tomorrowHintText: _tomorrowHintStep != null
                           ? l10n.trailOpensTomorrow
                           : null,
+                      onSelectStep: _isResearchAdmin ? _selectTrailStep : null,
                       onQaEnterStep:
-                          qaTrailNavigationEnabled ? _onQaTrailStepTap : null,
+                          !_isResearchAdmin && qaTrailNavigationEnabled
+                              ? _selectTrailStep
+                              : null,
                     ),
                   ),
                 ),
@@ -530,12 +550,12 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
               // Black bottom chrome — menu only
               if (bottomBar != null)
                 AbsorbPointer(
-                  absorbing: _coachIndex > 0,
+                  absorbing: _showCoach,
                   child: bottomBar,
                 ),
             ],
           ),
-          if (_coachIndex > 0) _buildCoachOverlay(l10n),
+          if (_showCoach) _buildCoachOverlay(l10n),
         ],
       ),
     );
