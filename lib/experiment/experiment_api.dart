@@ -221,12 +221,17 @@ class ExperimentApi {
     required int trialId,
     required String phase,
     Map<String, dynamic>? draft,
+    bool preview = false,
   }) async {
     try {
       const path = '/data/research-questionnaires';
       final request = draft == null
           ? http.get(
-              _uri(path, {'trial_id': '$trialId', 'phase': phase}),
+              _uri(path, {
+                'trial_id': '$trialId',
+                'phase': phase,
+                if (preview) 'preview': 'true',
+              }),
               headers: {'X-Client-Install-Id': clientInstallId},
             )
           : http.put(

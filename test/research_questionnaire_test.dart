@@ -7,6 +7,7 @@ import 'package:heart_feedback/experiment/experiment_store.dart';
 import 'package:heart_feedback/game/forest_trail_screen.dart';
 import 'package:heart_feedback/prep/appreciation_questionnaire_screen.dart';
 import 'package:heart_feedback/prep/questionnaire_body_map.dart';
+import 'package:heart_feedback/shell/research_admin_mode.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -204,6 +205,56 @@ void main() {
               200,
               headers: {'content-type': 'application/json; charset=utf-8'},
             )));
+  });
+
+  testWidgets('research administrator can preview sections without saving',
+      (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'experiment_progress_v1': jsonEncode(progress()),
+      'research_admin_training_mode': 'ppg',
+    });
+    final admin = ResearchAdminMode.instance;
+    await admin.load();
+    addTearDown(admin.exit);
+    await ExperimentStore.instance.loadCached();
+    final requests = <String>[];
+    await http.runWithClient(() async {
+      await tester.pumpWidget(host(Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            child: const Text('Open preview'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    const AppreciationQuestionnaireScreen(phase: 'before'),
+              ),
+            ),
+          ),
+        ),
+      )));
+      await tester.tap(find.text('Open preview'));
+      await tester.pumpAndSettle();
+      expect(find.text('Part 1 of 2'), findsOneWidget);
+      await tester.tap(find.text('Next'));
+      await tester.pumpAndSettle();
+      expect(find.text('Part 2 of 2'), findsOneWidget);
+      expect(find.text('Submit questionnaires'), findsNothing);
+      await tester.tap(find.text('Finish'));
+      await tester.pumpAndSettle();
+      expect(find.text('Open preview'), findsOneWidget);
+      expect(requests, ['GET']);
+      expect(
+          ExperimentStore.instance.progress!.hasBeforeQuestionnaire, isFalse);
+    },
+        () => MockClient((request) async {
+              requests.add(request.method);
+              expect(request.url.queryParameters['preview'], 'true');
+              return http.Response(
+                jsonEncode(response(0, {}, false)),
+                200,
+                headers: {'content-type': 'application/json; charset=utf-8'},
+              );
+            }));
   });
 
   testWidgets('body map saves multiple areas and one most painful point',

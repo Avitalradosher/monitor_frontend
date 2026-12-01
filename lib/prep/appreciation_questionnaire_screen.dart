@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:heart_feedback/experiment/experiment_store.dart';
 import 'package:heart_feedback/l10n/l10n.dart';
 import 'package:heart_feedback/protocols/protocol_round_footer.dart';
+import 'package:heart_feedback/shell/research_admin_mode.dart';
 
 import 'questionnaire_body_map.dart';
 
@@ -23,6 +24,7 @@ class _AppreciationQuestionnaireScreenState
   Map<String, dynamic> _answers = {};
   int _section = 0;
   bool _busy = true;
+  late final bool _preview = ResearchAdminMode.instance.isActive;
   String? _missingField;
 
   @override
@@ -38,8 +40,8 @@ class _AppreciationQuestionnaireScreenState
   }
 
   Future<void> _load() async {
-    final result =
-        await ExperimentStore.instance.researchQuestionnaire(widget.phase);
+    final result = await ExperimentStore.instance
+        .researchQuestionnaire(widget.phase, preview: _preview);
     if (!mounted) return;
     setState(() {
       _busy = false;
@@ -49,8 +51,9 @@ class _AppreciationQuestionnaireScreenState
 
   void _apply(Map<String, dynamic> result) {
     _questionnaire = result;
-    _answers = Map<String, dynamic>.from(result['answers'] as Map);
-    _section = result['section_index'] as int;
+    _answers =
+        _preview ? {} : Map<String, dynamic>.from(result['answers'] as Map);
+    _section = _preview ? 0 : result['section_index'] as int;
     _missingField = null;
   }
 
@@ -101,7 +104,7 @@ class _AppreciationQuestionnaireScreenState
 
   Future<void> _save(int next, {required bool submit}) async {
     final current = _questionnaire;
-    if (current == null || _busy) return;
+    if (current == null || _busy || _preview) return;
     FocusScope.of(context).unfocus();
     setState(() => _busy = true);
     final result = await ExperimentStore.instance.researchQuestionnaire(
@@ -275,9 +278,12 @@ class _AppreciationQuestionnaireScreenState
     final sections =
         List<Map<String, dynamic>>.from(questionnaire['sections'] as List);
     final section = sections[_section];
-    final fields = List<Map<String, dynamic>>.from(section['fields'] as List);
+    final fields = List<Map<String, dynamic>>.from(section['fields'] as List)
+        .where((field) => field['type'] != 'metadata')
+        .toList();
     final last = _section + 1 == sections.length;
-    final readOnly = questionnaire['submitted'] == true;
+    final readOnly = !_preview && questionnaire['submitted'] == true;
+    final browseLocally = readOnly || _preview;
     final english = Localizations.localeOf(context).languageCode == 'en';
     final instructions = english
         ? (section['instructions_en'] ?? section['instructions']) as List
@@ -365,7 +371,7 @@ class _AppreciationQuestionnaireScreenState
                         onPressed: _busy
                             ? null
                             : () {
-                                if (readOnly) {
+                                if (browseLocally) {
                                   setState(() => _section--);
                                   _scrollController.jumpTo(0);
                                 } else {
@@ -380,16 +386,16 @@ class _AppreciationQuestionnaireScreenState
                         label: _busy
                             ? l10n.saving
                             : last
-                                ? (readOnly
+                                ? (browseLocally
                                     ? l10n.finish
                                     : l10n.researchQuestionnaireSubmit)
                                 : l10n.nextAction,
                         onPressed: _busy
                             ? null
                             : () {
-                                if (readOnly) {
+                                if (browseLocally) {
                                   if (last) {
-                                    Navigator.of(context).pop(true);
+                                    Navigator.of(context).pop(readOnly);
                                   } else {
                                     setState(() => _section++);
                                     _scrollController.jumpTo(0);

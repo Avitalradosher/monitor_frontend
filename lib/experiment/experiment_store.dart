@@ -162,6 +162,7 @@ class ExperimentStore extends ChangeNotifier {
   Future<Map<String, dynamic>?> researchQuestionnaire(
     String phase, {
     Map<String, dynamic>? draft,
+    bool preview = false,
   }) async {
     final current = _progress ?? await bootstrap();
     if (current == null) return null;
@@ -170,9 +171,12 @@ class ExperimentStore extends ChangeNotifier {
       trialId: current.trialId,
       phase: phase,
       draft: draft,
+      preview: preview,
     );
     final latest = _progress;
-    if (result?['submitted'] == true && latest?.trialId == current.trialId) {
+    if (!preview &&
+        result?['submitted'] == true &&
+        latest?.trialId == current.trialId) {
       await _persist(ExperimentProgress.fromJson({
         ...latest!.toJson(),
         if (phase == 'before') 'has_before_questionnaire': true,
