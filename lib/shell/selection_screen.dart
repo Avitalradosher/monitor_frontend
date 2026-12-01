@@ -39,8 +39,7 @@ class _SelectionScreenState extends State<SelectionScreen>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
-    _refreshPrepState(initial: true);
-    ExperimentStore.instance.bootstrap();
+    _initializePrep();
   }
 
   @override
@@ -49,8 +48,22 @@ class _SelectionScreenState extends State<SelectionScreen>
     super.dispose();
   }
 
+  Future<void> _initializePrep() async {
+    final store = ExperimentStore.instance;
+    await store.loadCached();
+    await _refreshPrepState(initial: true);
+    final wasComplete = _status.isComplete;
+    await store.bootstrap();
+    if (!mounted) return;
+    await _refreshPrepState(initial: !wasComplete && !_showTrail);
+  }
+
   Future<void> _refreshPrepState({bool initial = false}) async {
-    final status = await PrepProgressStore.instance.status();
+    final progress = ExperimentStore.instance.progress;
+    final status = await PrepProgressStore.instance.status(
+      baselineCompleted: progress?.hasBeforeQuestionnaire == true ||
+          progress?.hasPreAssessment == true,
+    );
     if (!mounted) return;
     setState(() {
       _status = status;

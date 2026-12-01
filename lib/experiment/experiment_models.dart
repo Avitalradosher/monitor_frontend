@@ -7,6 +7,8 @@ class ExperimentProgress {
   final List<int> completedSessionNumbers;
   final bool hasPreAssessment;
   final bool hasPostAssessment;
+  final bool hasBeforeQuestionnaire;
+  final bool needsAfterQuestionnaire;
 
   /// Neutral training arm from server: `ppg` (real) or `audio` (control).
   /// Never stores or displays Condition wording.
@@ -22,15 +24,18 @@ class ExperimentProgress {
     required this.hasPreAssessment,
     required this.hasPostAssessment,
     this.trainingMode = 'ppg',
+    this.hasBeforeQuestionnaire = false,
+    this.needsAfterQuestionnaire = false,
   });
 
   bool get usesAudioTraining => trainingMode == 'audio';
 
   bool get isCompleted =>
-      status == 'completed' ||
-      (hasPreAssessment &&
-          hasPostAssessment &&
-          completedSessionNumbers.length >= 8);
+      !needsAfterQuestionnaire &&
+      (status == 'completed' ||
+          (hasPreAssessment &&
+              hasPostAssessment &&
+              completedSessionNumbers.length >= 8));
 
   /// Steps fully done for trail UI (0–10).
   int get completedTrailSteps {
@@ -44,7 +49,7 @@ class ExperimentProgress {
         break;
       }
     }
-    if (hasPostAssessment) return 10;
+    if (hasPostAssessment && !needsAfterQuestionnaire) return 10;
     return n;
   }
 
@@ -66,6 +71,8 @@ class ExperimentProgress {
       completedSessionNumbers: sessions,
       hasPreAssessment: json['has_pre_assessment'] == true,
       hasPostAssessment: json['has_post_assessment'] == true,
+      hasBeforeQuestionnaire: json['has_before_questionnaire'] == true,
+      needsAfterQuestionnaire: json['needs_after_questionnaire'] == true,
       trainingMode: mode == 'audio' ? 'audio' : 'ppg',
     );
   }
@@ -79,6 +86,8 @@ class ExperimentProgress {
         'completed_session_numbers': completedSessionNumbers,
         'has_pre_assessment': hasPreAssessment,
         'has_post_assessment': hasPostAssessment,
+        'has_before_questionnaire': hasBeforeQuestionnaire,
+        'needs_after_questionnaire': needsAfterQuestionnaire,
         'training_mode': trainingMode,
       };
 }

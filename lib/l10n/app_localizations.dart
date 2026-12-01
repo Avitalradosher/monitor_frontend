@@ -98,6 +98,66 @@ abstract class AppLocalizations {
     Locale('he')
   ];
 
+  /// No description provided for @researchQuestionnaireProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Part {current} of {total}'**
+  String researchQuestionnaireProgress(int current, int total);
+
+  /// No description provided for @researchQuestionnaireResumeAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue to the final questionnaires'**
+  String get researchQuestionnaireResumeAfter;
+
+  /// No description provided for @researchQuestionnaireSubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit questionnaires'**
+  String get researchQuestionnaireSubmit;
+
+  /// No description provided for @researchQuestionnaireLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the questionnaires.'**
+  String get researchQuestionnaireLoadError;
+
+  /// No description provided for @researchQuestionnaireSaveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your answers. Try again.'**
+  String get researchQuestionnaireSaveError;
+
+  /// No description provided for @researchQuestionnaireUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This questionnaire is unavailable for this participant.'**
+  String get researchQuestionnaireUnavailable;
+
+  /// No description provided for @researchQuestionnaireRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please answer this question before continuing.'**
+  String get researchQuestionnaireRequired;
+
+  /// No description provided for @researchQuestionnairePainAreas.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark painful areas'**
+  String get researchQuestionnairePainAreas;
+
+  /// No description provided for @researchQuestionnaireWorstPain.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark the most painful area'**
+  String get researchQuestionnaireWorstPain;
+
+  /// No description provided for @researchQuestionnaireClearMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear marks'**
+  String get researchQuestionnaireClearMap;
+
   /// No description provided for @researchAdminOnly.
   ///
   /// In en, this message translates to:

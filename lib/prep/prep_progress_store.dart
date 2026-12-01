@@ -53,14 +53,15 @@ class PrepProgressStore {
     await _save(progress.copyWith(timingCompleted: true));
   }
 
-  Future<PrepStepStatus> status() async {
+  Future<PrepStepStatus> status({bool? baselineCompleted}) async {
     final progress = await load();
     final camera =
         await PulseGuideProgressStore.instance.isCameraIdentifyCompleted();
     final quality = await PulseGuideProgressStore.instance.isGuideCompleted();
     return PrepStepStatus(
       profileCompleted: progress.profileCompleted,
-      questionnaireBeforeCompleted: progress.questionnaireBeforeCompleted,
+      questionnaireBeforeCompleted:
+          baselineCompleted ?? progress.questionnaireBeforeCompleted,
       cameraCompleted: camera,
       qualityCompleted: quality,
       timingCompleted: progress.timingCompleted,

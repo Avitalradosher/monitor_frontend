@@ -9,6 +9,43 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String researchQuestionnaireProgress(int current, int total) {
+    return 'Part $current of $total';
+  }
+
+  @override
+  String get researchQuestionnaireResumeAfter =>
+      'Continue to the final questionnaires';
+
+  @override
+  String get researchQuestionnaireSubmit => 'Submit questionnaires';
+
+  @override
+  String get researchQuestionnaireLoadError =>
+      'Could not load the questionnaires.';
+
+  @override
+  String get researchQuestionnaireSaveError =>
+      'Could not save your answers. Try again.';
+
+  @override
+  String get researchQuestionnaireUnavailable =>
+      'This questionnaire is unavailable for this participant.';
+
+  @override
+  String get researchQuestionnaireRequired =>
+      'Please answer this question before continuing.';
+
+  @override
+  String get researchQuestionnairePainAreas => 'Mark painful areas';
+
+  @override
+  String get researchQuestionnaireWorstPain => 'Mark the most painful area';
+
+  @override
+  String get researchQuestionnaireClearMap => 'Clear marks';
+
+  @override
   String get researchAdminOnly => 'Research administrator only';
 
   @override

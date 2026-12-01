@@ -88,6 +88,7 @@ class ExperimentApi {
               'client_install_id': clientInstallId,
               'trial_id': trialId,
               'phase': phase,
+              'require_baseline': true,
               if (heartbeatScore != null) 'heartbeat_score': heartbeatScore,
               if (questionnaireScore != null)
                 'questionnaire_score': questionnaireScore,
@@ -211,6 +212,36 @@ class ExperimentApi {
       return _decodeProgress(response);
     } catch (e) {
       debugPrint('experiment saveSessionSchedule failed: $e');
+      return null;
+    }
+  }
+
+  Future<Map<String, dynamic>?> researchQuestionnaire({
+    required String clientInstallId,
+    required int trialId,
+    required String phase,
+    Map<String, dynamic>? draft,
+  }) async {
+    try {
+      const path = '/data/research-questionnaires';
+      final request = draft == null
+          ? http.get(
+              _uri(path, {'trial_id': '$trialId', 'phase': phase}),
+              headers: {'X-Client-Install-Id': clientInstallId},
+            )
+          : http.put(
+              _uri(path),
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Client-Install-Id': clientInstallId,
+              },
+              body: jsonEncode({'trial_id': trialId, 'phase': phase, ...draft}),
+            );
+      final response = await request.timeout(_timeout);
+      if (response.statusCode != 200) return null;
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      return decoded is Map<String, dynamic> ? decoded : null;
+    } catch (_) {
       return null;
     }
   }

@@ -9,6 +9,39 @@ class AppLocalizationsHe extends AppLocalizations {
   AppLocalizationsHe([String locale = 'he']) : super(locale);
 
   @override
+  String researchQuestionnaireProgress(int current, int total) {
+    return 'חלק $current מתוך $total';
+  }
+
+  @override
+  String get researchQuestionnaireResumeAfter => 'המשך לשאלוני הסיום';
+
+  @override
+  String get researchQuestionnaireSubmit => 'הגשת השאלונים';
+
+  @override
+  String get researchQuestionnaireLoadError => 'לא ניתן לטעון את השאלונים.';
+
+  @override
+  String get researchQuestionnaireSaveError =>
+      'לא ניתן לשמור את התשובות. אפשר לנסות שוב.';
+
+  @override
+  String get researchQuestionnaireUnavailable => 'השאלון אינו זמין למשתתף זה.';
+
+  @override
+  String get researchQuestionnaireRequired => 'יש לענות לפני שממשיכים.';
+
+  @override
+  String get researchQuestionnairePainAreas => 'סימון אזורי כאב';
+
+  @override
+  String get researchQuestionnaireWorstPain => 'סימון האזור הכואב ביותר';
+
+  @override
+  String get researchQuestionnaireClearMap => 'ניקוי סימונים';
+
+  @override
   String get researchAdminOnly => 'למנהל המחקר בלבד';
 
   @override

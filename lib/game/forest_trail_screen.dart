@@ -1,3 +1,4 @@
+import 'package:heart_feedback/prep/appreciation_questionnaire_screen.dart';
 import 'package:heart_feedback/game/trail_map.dart';
 import 'package:heart_feedback/shell/app_design.dart';
 import 'dart:async';
@@ -168,7 +169,10 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
   ExperimentProgress? get _progress => ExperimentStore.instance.progress;
 
   bool get _isResearchAdmin => widget.researchAdminTrainingMode != null;
-  bool get _showCoach => !_isResearchAdmin && _coachIndex > 0;
+  bool get _showCoach =>
+      !_isResearchAdmin &&
+      _progress?.needsAfterQuestionnaire != true &&
+      _coachIndex > 0;
 
   @override
   void didUpdateWidget(covariant ForestTrailHome oldWidget) {
@@ -270,6 +274,7 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
   }
 
   bool _isUnlocked(int step) {
+    if (step == 10 && _progress?.needsAfterQuestionnaire == true) return true;
     if (_isResearchAdmin) return step >= 1 && step <= _totalSteps;
     final completed = _progress?.completedTrailSteps ?? 0;
     return TrailUnlockStore.instance.isStepUnlocked(
@@ -319,16 +324,27 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
       }
 
       if (isPostTrailStep(step)) {
-        final saved = await Navigator.push<bool>(
-          context,
-          MaterialPageRoute(
-            builder: (_) => const AssessmentScreen(phase: 'post'),
-          ),
-        );
-        if (saved == true) {
-          await _markStepDoneLocally(step);
-          await ExperimentStore.instance.refresh();
+        if (!progress.needsAfterQuestionnaire) {
+          final saved = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const AssessmentScreen(phase: 'post'),
+            ),
+          );
+          if (saved != true || !mounted) return;
         }
+        if (_progress?.needsAfterQuestionnaire == true) {
+          final submitted = await Navigator.push<bool>(
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  const AppreciationQuestionnaireScreen(phase: 'after'),
+            ),
+          );
+          if (submitted != true || !mounted) return;
+        }
+        await _markStepDoneLocally(step);
+        await ExperimentStore.instance.refresh();
         return;
       }
 
@@ -376,7 +392,10 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     final progress = _progress;
     if (progress == null || (progress.isCompleted && _selectedStep == null))
       return;
-    await _runTrailStep(_selectedStep ?? progress.trailStep.clamp(1, 10));
+    await _runTrailStep(_selectedStep ??
+        (progress.needsAfterQuestionnaire
+            ? 10
+            : progress.trailStep.clamp(1, 10)));
   }
 
   Future<void> _advanceCoach() async {
@@ -403,6 +422,9 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
   String _footerLabel(AppLocalizations l10n, ExperimentProgress? progress) {
     if (progress == null || (progress.isCompleted && _selectedStep == null))
       return l10n.allDone;
+    if (progress.needsAfterQuestionnaire && (_selectedStep ?? 10) == 10) {
+      return l10n.researchQuestionnaireResumeAfter;
+    }
     return l10n.startSession;
   }
 
@@ -464,8 +486,12 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     final bool isFinished =
         progress?.isCompleted == true && _selectedStep == null;
     final l10n = context.l10n;
-    final nextStep =
-        _selectedStep ?? (isFinished ? -1 : (completed + 1).clamp(1, 10));
+    final nextStep = _selectedStep ??
+        (isFinished
+            ? -1
+            : (progress?.needsAfterQuestionnaire == true
+                ? 10
+                : (completed + 1).clamp(1, 10)));
     final locked = <int>{};
     for (var s = 1; s <= 10; s++) {
       if (!_isUnlocked(s) && s > completed) locked.add(s);
@@ -496,6 +522,11 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
                   ),
                 ),
               ),
+              if (progress?.needsAfterQuestionnaire == true)
+                TextButton(
+                  onPressed: _busy ? null : () => _runTrailStep(10),
+                  child: Text(l10n.researchQuestionnaireResumeAfter),
+                ),
               // Green map only — CTA sits beside the current trail node
               Expanded(
                 child: ColoredBox(
@@ -505,7 +536,10 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
                     absorbing: _showCoach,
                     child: TrailMap(
                       currentSession: completed,
-                      activeStep: _selectedStep,
+                      activeStep: _selectedStep ??
+                          (progress?.needsAfterQuestionnaire == true
+                              ? 10
+                              : null),
                       totalSessions: _totalSteps,
                       sessionScores: _sessionScores,
                       experimentLabels: false,

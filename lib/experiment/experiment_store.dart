@@ -159,6 +159,32 @@ class ExperimentStore extends ChangeNotifier {
     return false;
   }
 
+  Future<Map<String, dynamic>?> researchQuestionnaire(
+    String phase, {
+    Map<String, dynamic>? draft,
+  }) async {
+    final current = _progress ?? await bootstrap();
+    if (current == null) return null;
+    final result = await ExperimentApi.instance.researchQuestionnaire(
+      clientInstallId: await clientInstallId(),
+      trialId: current.trialId,
+      phase: phase,
+      draft: draft,
+    );
+    final latest = _progress;
+    if (result?['submitted'] == true && latest?.trialId == current.trialId) {
+      await _persist(ExperimentProgress.fromJson({
+        ...latest!.toJson(),
+        if (phase == 'before') 'has_before_questionnaire': true,
+        if (phase == 'after') ...{
+          'needs_after_questionnaire': false,
+          'status': 'completed',
+        },
+      }));
+    }
+    return result;
+  }
+
   Future<bool> saveAppreciationAnswers({
     required String phase,
     required List<Map<String, dynamic>> answers,

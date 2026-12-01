@@ -10,10 +10,14 @@ flowchart TD
     Activation --> Admin["ResearchAdminMode · שמירה במכשיר עד יציאה"]
     Admin -->|"מעקף הכנה"| Prep
     Admin -->|"פתיחת שלבים ובחירת אימון"| Home
+    App --> Forms["שאלוני מחקר · טיוטה והגשה"]
+    Forms --> FormsApi["Flask /data/research-questionnaires → Azure SQL"]
+    Forms -->|"הגשת פתיחה"| Prep
     App --> Prep["prep/ + calibration/ · הכנה ותרגול"]
     App --> Home["ForestTrailHome · שלבי המחקר והניווט"]
     Home --> Map["TrailMap · ציור, גלילה ואינטראקציה"]
     Home --> Study["הערכות PRE/POST או אימון PPG/שמע"]
+    Home -->|"אחרי הערכת שלב 10"| Forms
     Home --> Store["ExperimentStore · מטמון והתמדה"]
     Study -->|"ציון ומדידות תקינות בסיום שלב"| Store
     Store --> Data["ExperimentApi → Flask /data/*"]
