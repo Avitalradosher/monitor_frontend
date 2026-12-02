@@ -567,7 +567,7 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
             throw StateError('Capture stopped before cue');
           }
           final onset = captureClock.elapsed;
-          final playback = _cuePlayer.play(AssetSource('beep.mp3'));
+          final playback = _cuePlayer.play(AssetSource('beep.wav'));
           timing.logCueRequest(onset);
           await playback;
           timing.log('play_command_returned');

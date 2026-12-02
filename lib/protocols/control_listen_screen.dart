@@ -59,7 +59,7 @@ class _ControlListenScreenState extends State<ControlListenScreen>
     final elapsed = DateTime.now().difference(_startedAt!).inMicroseconds / 1e6;
     final beats = widget.sequence.beatTimesSec;
     while (_nextBeatIndex < beats.length && elapsed >= beats[_nextBeatIndex]) {
-      unawaited(_player.play(AssetSource('beep.mp3'), volume: 0.85));
+      unawaited(_player.play(AssetSource('beep.wav'), volume: 0.85));
       _nextBeatIndex++;
     }
     if (elapsed >= widget.sequence.durationSec) {

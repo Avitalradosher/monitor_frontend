@@ -80,7 +80,7 @@ class _SignalPlaybackState extends State<SignalPlayback>
         widget.signal.peaks[_nextPeak] <= _time) {
       if (_audio != null) {
         unawaited(_audio!
-            .play(AssetSource('beep.mp3'), volume: 0.75)
+            .play(AssetSource('beep.wav'), volume: 0.75)
             .catchError((Object _) {}));
       }
       _nextPeak++;

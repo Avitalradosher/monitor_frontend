@@ -35,7 +35,7 @@ class _ConstantRhythmMonitorState extends State<ConstantRhythmMonitor>
     final sec = elapsed.inMicroseconds / 1e6;
     final newBeats = widget.scheduler.advanceTo(sec);
     for (var i = 0; i < newBeats; i++) {
-      _player.play(AssetSource('beep.mp3'), volume: 0.6);
+      _player.play(AssetSource('beep.wav'), volume: 0.6);
     }
     if (mounted) setState(() {});
   }

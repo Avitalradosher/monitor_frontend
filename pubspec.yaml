@@ -57,7 +57,7 @@ flutter:
   uses-material-design: true
   assets:
   - assets/bpi_body_map.png
-  - assets/beep.mp3
+  - assets/beep.wav
   - assets/voice/
   - assets/history_icon.png
   - assets/profile_icon.png
