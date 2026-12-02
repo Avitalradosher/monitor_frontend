@@ -1,6 +1,7 @@
 /// Video buffers are outside the interval the participant counts.
 const recordingWarmup = Duration(seconds: 3);
 const recordingTail = Duration(seconds: 1);
+const peakDetectionLead = Duration(milliseconds: 500);
 
 class CountingCueWindow {
   final Duration start;
@@ -30,7 +31,7 @@ Future<CountingCueWindow> runCountingCues({
     }
   }
 
-  await waitUntil(recordingWarmup);
+  await waitUntil(recordingWarmup + peakDetectionLead);
   final start = countingBeeps ? await playCue() : elapsed();
   await waitUntil(start + countDuration);
   final end = countingBeeps ? await playCue() : elapsed();

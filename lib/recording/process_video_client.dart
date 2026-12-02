@@ -31,6 +31,7 @@ Future<Map<String, dynamic>?> processVideo({
   }
 
   if (countingWindow != null) {
+    request.fields['trim_peak_detection_tail'] = 'true';
     request.fields['counting_start_sec'] =
         countingWindow.startSeconds.toString();
     request.fields['counting_end_sec'] = countingWindow.endSeconds.toString();

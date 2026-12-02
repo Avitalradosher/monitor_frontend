@@ -37,12 +37,12 @@ void main() {
       },
     );
     expect(cues, [
-      const Duration(seconds: 3),
-      const Duration(seconds: 23),
+      const Duration(milliseconds: 3500),
+      const Duration(milliseconds: 23500),
     ]);
-    expect(result.startSeconds, 3);
-    expect(result.endSeconds, 23);
-    expect(now, const Duration(seconds: 24));
+    expect(result.startSeconds, 3.5);
+    expect(result.endSeconds, 23.5);
+    expect(now, const Duration(milliseconds: 24500));
   });
 
   test('25-second trial retains the recording tail', () async {
@@ -54,9 +54,9 @@ void main() {
       isActive: () => true,
       playCue: () async => now,
     );
-    expect(result.startSeconds, 3);
-    expect(result.endSeconds, 28);
-    expect(now, const Duration(seconds: 29));
+    expect(result.startSeconds, 3.5);
+    expect(result.endSeconds, 28.5);
+    expect(now, const Duration(milliseconds: 29500));
   });
 
   test('delayed timer records actual cue interval', () async {
@@ -69,8 +69,8 @@ void main() {
       isActive: () => true,
       playCue: () async => now,
     );
-    expect(result.startSeconds, 3.01);
-    expect(result.endSeconds, 63.02);
+    expect(result.startSeconds, 3.51);
+    expect(result.endSeconds, 63.52);
   });
 
   test('leaving during warmup does not play counting cues', () async {

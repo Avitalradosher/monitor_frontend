@@ -40,7 +40,7 @@ void main() {
         isFalse);
   });
 
-  test('non-counting measurement preserves interval without playing beeps',
+  test('non-counting measurement keeps the same buffers without playing beeps',
       () async {
     var now = Duration.zero;
     var beeps = 0;
@@ -58,8 +58,8 @@ void main() {
       isActive: () => true,
     );
     expect(beeps, 0);
-    expect(interval.startSeconds, 3);
-    expect(interval.endSeconds, 23);
-    expect(now, const Duration(seconds: 24));
+    expect(interval.startSeconds, 3.5);
+    expect(interval.endSeconds, 23.5);
+    expect(now, const Duration(milliseconds: 24500));
   });
 }
