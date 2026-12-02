@@ -538,9 +538,6 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     try {
       if (!mounted || request != _startRequest) return;
       timing.listen(_cuePlayer);
-      await _cuePlayer.setReleaseMode(ReleaseMode.stop);
-      await _cuePlayer.setSource(AssetSource('beep.mp3'));
-      if (!mounted || request != _startRequest) return;
       timing.log('camera_start_requested');
       await controller!.startVideoRecording();
       if (!mounted || request != _startRequest) return;
@@ -570,7 +567,7 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
             throw StateError('Capture stopped before cue');
           }
           final onset = captureClock.elapsed;
-          final playback = _cuePlayer.resume();
+          final playback = _cuePlayer.play(AssetSource('beep.mp3'));
           timing.logCueRequest(onset);
           await playback;
           timing.log('play_command_returned');
@@ -598,11 +595,6 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       final file = await controller.stopVideoRecording();
       timing.log('camera_finalized');
       videoPath = file.path;
-      if (!mounted || request != _startRequest) return;
-      // Shorten video capture without moving the voice cue closer to the beep.
-      final voiceDelay =
-          countingWindow.end + recordingTail - captureClock.elapsed;
-      if (voiceDelay > Duration.zero) await Future<void>.delayed(voiceDelay);
       if (!mounted || request != _startRequest) return;
       timing.log('finished_voice_requested');
       await _voice.speak(_l10n.localeName, 'finished');
@@ -647,19 +639,14 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       recordingStartedAtUtc: _sessionStartedAtUtc,
       countingWindow: countingWindow,
     );
-    if (!mounted) return;
-    final canReturn = await waitForSessionStep(context);
-    if (!canReturn || !mounted) return;
-
+    if (!mounted || request != _startRequest) return;
     if (uploadResult == null) {
-      if (widget.flow == RecordingFlow.learn ||
-          widget.flow == RecordingFlow.protocol) {
-        Navigator.pop(context);
-        return;
-      }
       await _handleSessionFailure(_l10n.serverErrorRetry);
       return;
     }
+
+    final canReturn = await waitForSessionStep(context);
+    if (!canReturn || !mounted || request != _startRequest) return;
     if (uploadResult['not_reading'] == true) {
       if (widget.flow == RecordingFlow.learn) {
         Navigator.pop(context, {'not_reading': true});
