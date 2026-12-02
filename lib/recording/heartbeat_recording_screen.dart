@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:camera/camera.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:heart_feedback/recording/recording_audio_diagnostics.dart';
 import 'package:heart_feedback/calibration/pulse_guide_progress_store.dart';
 import 'package:heart_feedback/l10n/l10n.dart';
 import 'package:heart_feedback/protocols/protocol_round_footer.dart';
@@ -489,11 +491,14 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       _cancelFingerWaitTimeoutTimer();
 
       if (!mounted || request != _startRequest) return;
+      final timing = RecordingAudioDiagnostics(enabled: widget.countingBeeps);
+      timing.log('ready_voice_requested');
       await _voice.speak(
           _l10n.localeName, widget.countingBeeps ? 'ready_count' : 'ready');
+      timing.log('ready_voice_completed');
       if (!mounted || request != _startRequest) return;
       _isAwaitingFinger = false;
-      await _startRecordingSession();
+      await _startRecordingSession(timing);
     } on FingerWaitCancelled {
       if (mounted && request == _startRequest) await _cancelFingerWait();
       return;
@@ -503,7 +508,7 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     }
   }
 
-  Future<void> _startRecordingSession() async {
+  Future<void> _startRecordingSession(RecordingAudioDiagnostics timing) async {
     final request = _startRequest;
     final controller = _cameraController;
     if (controller?.value.isInitialized != true || _suspended) return;
@@ -529,16 +534,22 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
 
     String? videoPath;
     CountingCueWindow? countingWindow;
+
     try {
       if (!mounted || request != _startRequest) return;
+      timing.listen(_cuePlayer);
       await _cuePlayer.setReleaseMode(ReleaseMode.stop);
       await _cuePlayer.setSource(AssetSource('beep.mp3'));
       if (!mounted || request != _startRequest) return;
+      timing.log('camera_start_requested');
       await controller!.startVideoRecording();
       if (!mounted || request != _startRequest) return;
       // The camera plugin acknowledges capture before we begin the warmup.
       _sessionStartedAtUtc = DateTime.now().toUtc();
       final captureClock = Stopwatch()..start();
+      timing.captureClock = captureClock;
+      timing.log('camera_start_acknowledged',
+          'recording_started_at=${_sessionStartedAtUtc?.toIso8601String()}');
       countingWindow = await runCountingCues(
         countingBeeps: widget.countingBeeps,
         countDuration: Duration(seconds: _maxSessionSeconds) - recordingWarmup,
@@ -550,6 +561,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
             request == _startRequest &&
             _cameraController?.value.isRecordingVideo == true,
         playCue: () async {
+          timing.beginCue();
+          timing.log('player_stop_requested');
           await _cuePlayer.stop();
           if (!mounted ||
               request != _startRequest ||
@@ -557,13 +570,21 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
             throw StateError('Capture stopped before cue');
           }
           final onset = captureClock.elapsed;
-          await _cuePlayer.resume();
+          final playback = _cuePlayer.resume();
+          timing.logCueRequest(onset);
+          await playback;
+          timing.log('play_command_returned');
           return onset;
         },
       );
 
       if (!mounted || request != _startRequest) return;
       if (!_cameraController!.value.isRecordingVideo) {
+        if (defaultTargetPlatform == TargetPlatform.android) {
+          await _handleSessionFailure(_l10n.recordingInterrupted,
+              reopenCamera: true);
+          return;
+        }
         if (widget.flow == RecordingFlow.learn ||
             widget.flow == RecordingFlow.protocol) {
           final canReturn = await waitForSessionStep(context);
@@ -573,13 +594,28 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
         await _handleSessionFailure(_l10n.recordingInterrupted);
         return;
       }
+      timing.log('camera_stop_requested');
       final file = await controller.stopVideoRecording();
+      timing.log('camera_finalized');
       videoPath = file.path;
       if (!mounted || request != _startRequest) return;
+      // Shorten video capture without moving the voice cue closer to the beep.
+      final voiceDelay =
+          countingWindow.end + recordingTail - captureClock.elapsed;
+      if (voiceDelay > Duration.zero) await Future<void>.delayed(voiceDelay);
+      if (!mounted || request != _startRequest) return;
+      timing.log('finished_voice_requested');
       await _voice.speak(_l10n.localeName, 'finished');
+      timing.log('finished_voice_completed');
     } catch (e) {
+      timing.log('recording_error', e.runtimeType.toString());
       debugPrint('Recording error: $e');
       if (!mounted || request != _startRequest) return;
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        await _handleSessionFailure(_l10n.recordingErrorRetry,
+            reopenCamera: true);
+        return;
+      }
       if (widget.flow == RecordingFlow.learn ||
           widget.flow == RecordingFlow.protocol) {
         final canReturn = await waitForSessionStep(context);
@@ -588,6 +624,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       }
       await _handleSessionFailure(_l10n.recordingErrorRetry);
       return;
+    } finally {
+      await timing.close();
     }
 
     if (!mounted || request != _startRequest) return;
@@ -656,7 +694,7 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     }
   }
 
-  Future<void> _resetAfterError() async {
+  Future<void> _resetAfterError({bool restartPreview = true}) async {
     _animationTimer?.cancel();
     _animationTimer = null;
     _isRecording = false;
@@ -680,7 +718,11 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       await _cameraController?.setFlashMode(FlashMode.off);
     } catch (_) {}
 
-    if (mounted && !_isRecording && !_isProcessing && !_isAwaitingFinger) {
+    if (restartPreview &&
+        mounted &&
+        !_isRecording &&
+        !_isProcessing &&
+        !_isAwaitingFinger) {
       await _startPreStartBaselineStream();
     }
   }
@@ -696,11 +738,13 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     }
   }
 
-  Future<void> _handleSessionFailure(String message) async {
-    await _resetAfterError();
+  Future<void> _handleSessionFailure(String message,
+      {bool reopenCamera = false}) async {
+    await _resetAfterError(restartPreview: !reopenCamera);
     if (mounted) {
       setState(() {
         _statusMessage = message;
+        if (reopenCamera) _cameraFailed = true;
       });
     }
   }

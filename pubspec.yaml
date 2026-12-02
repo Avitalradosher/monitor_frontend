@@ -4,7 +4,8 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.3.4 <4.0.0'
+  sdk: '>=3.12.0 <4.0.0'
+  flutter: '>=3.44.0'
 
 dependencies:
   flutter:
@@ -15,7 +16,7 @@ dependencies:
   cupertino_icons: ^1.0.6
   camera: ^0.11.0+2
   # Earlier iOS implementations initialized microphone capture with audio disabled.
-  camera_avfoundation: ^0.9.22+1
+  camera_avfoundation: 0.9.22+6
   audioplayers: ^6.1.0
   http: ^1.2.2
   intl: ^0.20.2
@@ -28,6 +29,11 @@ dependencies:
   timezone: ^0.10.0
   flutter_timezone: ^4.1.0
   flutter_svg: ^2.3.0
+
+dependency_overrides:
+  # camera 0.11 pins CameraX 0.6. Use the start-timing fix while keeping
+  # the existing camera facade and AVFoundation implementation.
+  camera_android_camerax: 0.7.6+1
 
 dev_dependencies:
   flutter_test:
@@ -45,6 +51,8 @@ flutter_launcher_icons:
   remove_alpha_ios: true
 
 flutter:
+  config:
+    enable-swift-package-manager: false
   generate: true
   uses-material-design: true
   assets:

@@ -1,3 +1,4 @@
+import com.android.build.api.variant.LibraryAndroidComponentsExtension
 import java.util.Properties
 
 plugins {
@@ -20,10 +21,6 @@ android {
         isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
     }
 
     defaultConfig {
@@ -54,6 +51,12 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+    }
+}
+
 flutter {
     source = "../.."
 }
@@ -67,6 +70,15 @@ tasks.matching { it.name == "validateSigningRelease" }.configureEach {
     doFirst {
         check(signingFile.exists()) {
             "Missing android/key.properties. Run python3 tool/setup_android_signing.py first."
+        }
+    }
+}
+
+// The volume plugin still compiles with API 31, below the AndroidX AAR minimum.
+project(":flutter_volume_controller") {
+    pluginManager.withPlugin("com.android.library") {
+        extensions.getByType<LibraryAndroidComponentsExtension>().finalizeDsl {
+            it.compileSdk = maxOf(it.compileSdk ?: 0, 34)
         }
     }
 }

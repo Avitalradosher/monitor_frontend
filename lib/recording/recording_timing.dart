@@ -1,6 +1,8 @@
 /// Video buffers are outside the interval the participant counts.
 const recordingWarmup = Duration(seconds: 3);
 const recordingTail = Duration(seconds: 1);
+const countingContext = Duration(milliseconds: 250);
+const legacyCountingPadding = bool.fromEnvironment('LEGACY_COUNTING_PADDING');
 
 class CountingCueWindow {
   final Duration start;
@@ -17,6 +19,7 @@ class CountingCueWindow {
 Future<CountingCueWindow> runCountingCues({
   required Duration countDuration,
   bool countingBeeps = true,
+  bool useLegacyPadding = legacyCountingPadding,
   required Duration Function() elapsed,
   required Future<void> Function(Duration) wait,
   required Future<Duration> Function() playCue,
@@ -25,15 +28,19 @@ Future<CountingCueWindow> runCountingCues({
   Future<void> waitUntil(Duration target) async {
     final remaining = target - elapsed();
     if (remaining > Duration.zero) await wait(remaining);
-    if (!isActive())
+    if (!isActive()) {
       throw StateError('Recording ended before counting completed');
+    }
   }
 
-  await waitUntil(recordingWarmup);
+  final useSymmetricPadding = countingBeeps && !useLegacyPadding;
+  final lead = useSymmetricPadding ? countingContext : Duration.zero;
+  final tail = useSymmetricPadding ? countingContext : recordingTail;
+  await waitUntil(recordingWarmup + lead);
   final start = countingBeeps ? await playCue() : elapsed();
   await waitUntil(start + countDuration);
   final end = countingBeeps ? await playCue() : elapsed();
-  await waitUntil(end + recordingTail);
+  await waitUntil(end + tail);
   return CountingCueWindow(start, end);
 }
 
