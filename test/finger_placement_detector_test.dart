@@ -49,6 +49,57 @@ void main() {
       expect(detector.isConfirmed, isTrue);
     });
 
+    test('a finger placed immediately does not become the baseline', () {
+      final detector = FingerPlacementDetector();
+      final finger = metricsFromLuminanceGrid(
+        luminances: List<double>.filled(24, 120),
+        skinRatio: 0.85,
+      );
+      for (var i = 0; i < FingerPlacementDetector.minPreStartSamples; i++) {
+        detector.feedPreStartBaseline(finger);
+      }
+      expect(detector.isPreStartBaselineReady, isFalse);
+      detector.beginFromPreStart();
+      detector.process(finger);
+      expect(detector.phase, FingerWaitPhase.baseline);
+    });
+
+    test('retry refreshes baseline after the lens stays uncovered', () async {
+      final detector = FingerPlacementDetector();
+      FingerFrameMetrics frame(double luma, double skin) =>
+          metricsFromLuminanceGrid(
+            luminances: List<double>.filled(24, luma),
+            skinRatio: skin,
+          );
+
+      for (var i = 0; i < FingerPlacementDetector.minPreStartSamples; i++) {
+        detector.feedPreStartBaseline(frame(200, 0.05));
+      }
+      detector.beginFromPreStart();
+      detector.requestBaselineRefresh();
+
+      final finger = frame(200, 0.85);
+      for (var i = 0; i < FingerPlacementDetector.requiredConsecutiveHits; i++) {
+        detector.process(finger);
+      }
+      expect(detector.phase, FingerWaitPhase.waitingFinger);
+
+      final openLens = frame(135, 0.05);
+      for (var i = 0; i < FingerPlacementDetector.minPreStartSamples; i++) {
+        detector.process(openLens);
+      }
+      await Future<void>.delayed(
+        FingerPlacementDetector.baselineDuration +
+            const Duration(milliseconds: 10),
+      );
+      detector.process(openLens);
+
+      for (var i = 0; i < FingerPlacementDetector.requiredConsecutiveHits; i++) {
+        detector.process(finger);
+      }
+      expect(detector.phase, FingerWaitPhase.holding);
+    });
+
     test('resets consecutive hits when skin drops', () async {
       final detector = FingerPlacementDetector();
       detector.begin();

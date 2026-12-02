@@ -63,7 +63,7 @@ import 'app_localizations_he.dart';
 /// property.
 abstract class AppLocalizations {
   AppLocalizations(String locale)
-      : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
 
   final String localeName;
 
@@ -86,17 +86,41 @@ abstract class AppLocalizations {
   /// of delegates is preferred or required.
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
-    delegate,
-    GlobalMaterialLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-  ];
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
 
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
-    Locale('he')
+    Locale('he'),
   ];
+
+  /// No description provided for @researchQuestionnaireAfterPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Final questionnaire still to complete'**
+  String get researchQuestionnaireAfterPending;
+
+  /// No description provided for @researchQuestionnaireAfterInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Final questionnaire in progress'**
+  String get researchQuestionnaireAfterInProgress;
+
+  /// No description provided for @researchQuestionnaireStartAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the final questionnaire'**
+  String get researchQuestionnaireStartAfter;
+
+  /// No description provided for @researchQuestionnaireSaveAndExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and exit'**
+  String get researchQuestionnaireSaveAndExit;
 
   /// No description provided for @researchQuestionnaireProgress.
   ///
@@ -557,19 +581,19 @@ abstract class AppLocalizations {
   /// No description provided for @preAssessmentIntro.
   ///
   /// In en, this message translates to:
-  /// **'You will record your pulse, count the beats you felt, and rate your confidence.\n\nThe first recording lasts 15 seconds. After that you will repeat the same steps a few more times (the length will vary and will not be shown).\n\nThen you will hear pairs of rhythms and choose which one matches yours.'**
+  /// **'You’ll record your pulse and count your heartbeats in three rounds. Then you’ll complete six rhythm-matching tasks.'**
   String get preAssessmentIntro;
 
   /// No description provided for @postAssessmentIntro.
   ///
   /// In en, this message translates to:
-  /// **'Same evaluation as at the start: five pulse-count trials, then six rhythm choices.\n\nThe first recording lasts 15 seconds; the rest vary and hide the timer.'**
+  /// **'As in the initial assessment, you’ll count your heartbeats in three rounds and then complete six rhythm-matching tasks.'**
   String get postAssessmentIntro;
 
   /// No description provided for @assessmentGateBody.
   ///
   /// In en, this message translates to:
-  /// **'This session has 9 rounds and lasts around 5 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.'**
+  /// **'This assessment takes about 5 minutes and includes 3 heartbeat-counting rounds and 6 rhythm-matching tasks.\n\nIf you leave before finishing, you’ll need to restart the assessment.'**
   String get assessmentGateBody;
 
   /// No description provided for @assessmentStep1Body.
@@ -599,19 +623,19 @@ abstract class AppLocalizations {
   /// No description provided for @assessmentStartStep.
   ///
   /// In en, this message translates to:
-  /// **'Start step {current}/{total}'**
+  /// **'Start part {current} of {total}'**
   String assessmentStartStep(int current, int total);
 
   /// No description provided for @assessmentGoodJobStartStep.
   ///
   /// In en, this message translates to:
-  /// **'Good job, start step {current}/{total}.'**
+  /// **'Good job! Start part {current} of {total}.'**
   String assessmentGoodJobStartStep(int current, int total);
 
   /// No description provided for @assessmentStepProgress.
   ///
   /// In en, this message translates to:
-  /// **'Step {current}/{total}'**
+  /// **'Part {current} of {total}'**
   String assessmentStepProgress(int current, int total);
 
   /// No description provided for @assessmentAbandonTitle.
@@ -635,14 +659,20 @@ abstract class AppLocalizations {
   /// No description provided for @assessmentPreFinishBody.
   ///
   /// In en, this message translates to:
-  /// **'You have finished the first and longest step in your journey.\n\nNext steps will be much shorter. You need to finish 9 in two weeks, with at least one day gap between each step.'**
+  /// **'You’ve finished the initial assessment. Each practice takes about 2 minutes, and the final assessment takes about 5 minutes.\n\nThe next step opens 24 hours after you finish the current one.'**
   String get assessmentPreFinishBody;
 
   /// No description provided for @assessmentPostFinishBody.
   ///
   /// In en, this message translates to:
-  /// **'You have finished your journey.\n\nWe thank you for contributing to our study — it serves a great purpose.'**
+  /// **'Final assessment complete.\n\nThank you for taking part in the study ❤️\n\nThe final questionnaire is still to be completed.'**
   String get assessmentPostFinishBody;
+
+  /// No description provided for @assessmentPostFinishAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the final questionnaire'**
+  String get assessmentPostFinishAction;
 
   /// No description provided for @nextAction.
   ///
@@ -953,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @coverRearLensHint.
   ///
   /// In en, this message translates to:
-  /// **'Cover the camera until your finger fills the preview. Keep still and follow the voice.'**
+  /// **'Cover the entire lens so your finger fills the preview. Keep still and follow the voice.'**
   String get coverRearLensHint;
 
   /// No description provided for @noChangeTryNextCamera.
@@ -1031,13 +1061,13 @@ abstract class AppLocalizations {
   /// No description provided for @instructionCaption3a.
   ///
   /// In en, this message translates to:
-  /// **'Rest your hand on the phone and cover the bottom lens with your finger.'**
+  /// **'Cover the entire lens you identified with the pad of your finger.'**
   String get instructionCaption3a;
 
   /// No description provided for @instructionCaption3b.
   ///
   /// In en, this message translates to:
-  /// **'Listen to the voice and keep your finger still.'**
+  /// **'Hold your finger gently and keep still.'**
   String get instructionCaption3b;
 
   /// No description provided for @instructionCaption4a.
@@ -1103,7 +1133,7 @@ abstract class AppLocalizations {
   /// No description provided for @practiceRetryHint.
   ///
   /// In en, this message translates to:
-  /// **'Try again. Keep your hand stable, finger on the camera, and don\'t move during recording.'**
+  /// **'Try again. Cover the entire lens and keep your hand steady.'**
   String get practiceRetryHint;
 
   /// No description provided for @tutorialComplete.
@@ -1193,7 +1223,7 @@ abstract class AppLocalizations {
   /// No description provided for @pressStartThenFlip.
   ///
   /// In en, this message translates to:
-  /// **'Press Start when you are ready, then flip the phone and cover the lens with your finger.\n\nFollow the voice instructions.'**
+  /// **'Press Start when you are ready, then flip the phone and cover the entire lens with your finger.\n\nFollow the voice instructions.'**
   String get pressStartThenFlip;
 
   /// No description provided for @flashOnPreparing.
@@ -1211,7 +1241,7 @@ abstract class AppLocalizations {
   /// No description provided for @coverLensHoldStill.
   ///
   /// In en, this message translates to:
-  /// **'Cover the lens and hold still.'**
+  /// **'Cover the entire lens and hold still.'**
   String get coverLensHoldStill;
 
   /// No description provided for @holdStill.
@@ -1235,13 +1265,13 @@ abstract class AppLocalizations {
   /// No description provided for @wrongCameraHint.
   ///
   /// In en, this message translates to:
-  /// **'Wrong camera. Try again with another camera.'**
+  /// **'Make sure your finger fully covers the correct lens.'**
   String get wrongCameraHint;
 
   /// No description provided for @preferredCameraPlacementHint.
   ///
   /// In en, this message translates to:
-  /// **'Cover the same rear lens you identified and hold still.'**
+  /// **'Cover the entire rear lens you identified and hold still.'**
   String get preferredCameraPlacementHint;
 
   /// No description provided for @readingError.
@@ -1253,7 +1283,7 @@ abstract class AppLocalizations {
   /// No description provided for @badReadingDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'Try again. Make sure your hand is resting stable, your finger is covering the camera, and you are not moving during recording.'**
+  /// **'Try again. Cover the entire lens with your finger and keep your hand steady while recording.'**
   String get badReadingDialogBody;
 
   /// No description provided for @piloteRecording.
@@ -1805,7 +1835,7 @@ abstract class AppLocalizations {
   /// No description provided for @prepCardQuestionnaireSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Will be added later'**
+  /// **'Complete the opening research questionnaires'**
   String get prepCardQuestionnaireSubtitle;
 
   /// No description provided for @prepCardCameraTitle.
@@ -1850,12 +1880,6 @@ abstract class AppLocalizations {
   /// **'Available after preparation is complete'**
   String get prepStartLockedHint;
 
-  /// No description provided for @questionnaireComingSoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Will be added later'**
-  String get questionnaireComingSoon;
-
   /// No description provided for @approveAction.
   ///
   /// In en, this message translates to:
@@ -1871,7 +1895,7 @@ abstract class AppLocalizations {
   /// No description provided for @cameraFindBody.
   ///
   /// In en, this message translates to:
-  /// **'Cover each rear camera in turn with your finger until your finger fills the preview.'**
+  /// **'Cover one rear lens at a time until your finger fills the preview.'**
   String get cameraFindBody;
 
   /// No description provided for @cameraRememberTitle.
@@ -1925,7 +1949,7 @@ abstract class AppLocalizations {
   /// No description provided for @protocolRecordingReadyCaption.
   ///
   /// In en, this message translates to:
-  /// **'Press Start when you are ready, then flip the phone and cover the lens with your finger.\n\nFollow the voice instructions.'**
+  /// **'Press Start when you are ready, then flip the phone and cover the entire lens with your finger.\n\nFollow the voice instructions.'**
   String get protocolRecordingReadyCaption;
 
   /// No description provided for @firstName.
@@ -2027,7 +2051,7 @@ abstract class AppLocalizations {
   /// No description provided for @timingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Session schedule'**
+  /// **'Trail reminders'**
   String get timingTitle;
 
   /// No description provided for @timingIntro.
@@ -2039,7 +2063,7 @@ abstract class AppLocalizations {
   /// No description provided for @timingNotificationsHint.
   ///
   /// In en, this message translates to:
-  /// **'You may use our notifications system to schedule reminders for your sessions.'**
+  /// **'You can set reminders for practices and assessments.'**
   String get timingNotificationsHint;
 
   /// No description provided for @timingScrollToReminders.
@@ -2078,29 +2102,11 @@ abstract class AppLocalizations {
   /// **'All times are in Israel time (Asia/Jerusalem).'**
   String get timingIsraelNote;
 
-  /// No description provided for @timingSessionLabel.
+  /// No description provided for @timingStepDuration.
   ///
   /// In en, this message translates to:
-  /// **'Session {number}'**
-  String timingSessionLabel(int number);
-
-  /// No description provided for @timingSessionKindPre.
-  ///
-  /// In en, this message translates to:
-  /// **'PRE assessment (~5 min)'**
-  String get timingSessionKindPre;
-
-  /// No description provided for @timingSessionKindTraining.
-  ///
-  /// In en, this message translates to:
-  /// **'Training {number} (~2 min)'**
-  String timingSessionKindTraining(int number);
-
-  /// No description provided for @timingSessionKindPost.
-  ///
-  /// In en, this message translates to:
-  /// **'POST assessment (~5 min)'**
-  String get timingSessionKindPost;
+  /// **'About {minutes} minutes'**
+  String timingStepDuration(int minutes);
 
   /// No description provided for @timingPickDate.
   ///
@@ -2138,17 +2144,11 @@ abstract class AppLocalizations {
   /// **'Notifications were denied. Schedule is saved, but reminders will not appear.'**
   String get timingNotifPermissionDenied;
 
-  /// No description provided for @timingNotifTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Heart practice reminder'**
-  String get timingNotifTitle;
-
   /// No description provided for @timingNotifBody.
   ///
   /// In en, this message translates to:
-  /// **'Session {number} is scheduled now (~{minutes} min).'**
-  String timingNotifBody(int number, int minutes);
+  /// **'It’s time for your scheduled step. Allow about {minutes} minutes.'**
+  String timingNotifBody(int minutes);
 }
 
 class _AppLocalizationsDelegate
@@ -2178,8 +2178,9 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   }
 
   throw FlutterError(
-      'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
-      'an issue with the localizations generation tool. Please file an issue '
-      'on GitHub with a reproducible sample app and the gen-l10n configuration '
-      'that was used.');
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
 }

@@ -22,6 +22,7 @@ class FingerPlacementDetector {
   static const double minRelativeBrightnessDelta = 0.10;
   static const double baselineSkinAbortRatio = 0.50;
   static const double preStartBaselineEmaAlpha = 0.15;
+  static const double _refreshMaxSkinRatio = 0.15;
 
   double? _baselineLuminance;
   DateTime? _baselineStartedAt;
@@ -29,6 +30,7 @@ class FingerPlacementDetector {
   int _consecutiveHits = 0;
   int _baselineSampleCount = 0;
   double _baselineSum = 0;
+  bool _refreshBaselineOnClearLens = false;
 
   double? _preStartBaselineLuminance;
   int _preStartSampleCount = 0;
@@ -42,13 +44,7 @@ class FingerPlacementDetector {
   }
 
   void resetAll() {
-    phase = FingerWaitPhase.idle;
-    _baselineLuminance = null;
-    _baselineStartedAt = null;
-    _holdStartedAt = null;
-    _consecutiveHits = 0;
-    _baselineSampleCount = 0;
-    _baselineSum = 0;
+    resetDetection();
     resetPreStartBaseline();
   }
 
@@ -65,6 +61,7 @@ class FingerPlacementDetector {
     _consecutiveHits = 0;
     _baselineSampleCount = 0;
     _baselineSum = 0;
+    _refreshBaselineOnClearLens = false;
   }
 
   /// Updates rolling open-lens baseline while the screen is idle (before Start).
@@ -101,7 +98,53 @@ class FingerPlacementDetector {
     _baselineStartedAt = DateTime.now();
   }
 
+  void requestBaselineRefresh() {
+    if (phase != FingerWaitPhase.waitingFinger) return;
+    _refreshBaselineOnClearLens = true;
+    _clearRefreshSamples();
+  }
+
+  void _clearRefreshSamples() {
+    _baselineStartedAt = null;
+    _baselineSampleCount = 0;
+    _baselineSum = 0;
+  }
+
+  void _refreshBaselineIfUncovered(FingerFrameMetrics metrics) {
+    if (!_refreshBaselineOnClearLens) return;
+    if (metrics.skinRatio >= _refreshMaxSkinRatio) {
+      _clearRefreshSamples();
+      return;
+    }
+
+    final now = DateTime.now();
+    _baselineStartedAt ??= now;
+    _baselineSum += metrics.meanLuminance;
+    _baselineSampleCount++;
+    if (_baselineSampleCount < minPreStartSamples ||
+        now.difference(_baselineStartedAt!) < baselineDuration) {
+      return;
+    }
+
+    _baselineLuminance = _baselineSum / _baselineSampleCount;
+    _refreshBaselineOnClearLens = false;
+    _clearRefreshSamples();
+  }
+
   bool get isConfirmed => phase == FingerWaitPhase.confirmed;
+
+  String diagnostics(FingerFrameMetrics metrics) {
+    final baseline = _baselineLuminance;
+    final delta = baseline == null
+        ? null
+        : (metrics.meanLuminance - baseline).abs();
+    return 'phase=${phase.name} hits=$_consecutiveHits '
+        'skin=${metrics.skinRatio.toStringAsFixed(2)} '
+        'luma=${metrics.meanLuminance.toStringAsFixed(1)} '
+        'std=${metrics.luminanceStdDev.toStringAsFixed(1)} '
+        'baseline=${baseline?.toStringAsFixed(1)} '
+        'delta=${delta?.toStringAsFixed(1)}';
+  }
 
   bool _isFingerLikeFrame(FingerFrameMetrics metrics, double baseline) {
     final brightnessDelta = (metrics.meanLuminance - baseline).abs();
@@ -135,6 +178,7 @@ class FingerPlacementDetector {
     }
 
     if (phase == FingerWaitPhase.waitingFinger) {
+      _refreshBaselineIfUncovered(metrics);
       final baseline = _baselineLuminance;
       if (baseline == null) return false;
 

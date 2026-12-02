@@ -31,9 +31,9 @@ dependencies:
   flutter_svg: ^2.3.0
 
 dependency_overrides:
-  # camera 0.11 pins CameraX 0.6. Use the start-timing fix while keeping
-  # the existing camera facade and AVFoundation implementation.
-  camera_android_camerax: 0.7.6+1
+  # Flutter CameraX 0.7.6+1 with shared recording preparation.
+  camera_android_camerax:
+    path: third_party/camera_android_camerax
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +58,7 @@ flutter:
   assets:
   - assets/bpi_body_map.png
   - assets/beep.wav
+  - assets/counting_beep_android.wav
   - assets/voice/
   - assets/history_icon.png
   - assets/profile_icon.png

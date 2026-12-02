@@ -24,6 +24,7 @@ class _AppreciationQuestionnaireScreenState
   Map<String, dynamic> _answers = {};
   int _section = 0;
   bool _busy = true;
+  bool _hasUnsavedChanges = false;
   late final bool _preview = ResearchAdminMode.instance.isActive;
   String? _missingField;
 
@@ -51,6 +52,7 @@ class _AppreciationQuestionnaireScreenState
 
   void _apply(Map<String, dynamic> result) {
     _questionnaire = result;
+    _hasUnsavedChanges = false;
     _answers =
         _preview ? {} : Map<String, dynamic>.from(result['answers'] as Map);
     _section = _preview ? 0 : result['section_index'] as int;
@@ -102,7 +104,10 @@ class _AppreciationQuestionnaireScreenState
 
   final _fieldKeys = <String, GlobalKey>{};
 
-  Future<void> _save(int next, {required bool submit}) async {
+  Future<void> _save(int next, {
+    required bool submit,
+    bool exitAfterSave = false,
+  }) async {
     final current = _questionnaire;
     if (current == null || _busy || _preview) return;
     FocusScope.of(context).unfocus();
@@ -127,6 +132,8 @@ class _AppreciationQuestionnaireScreenState
       );
     } else if (result['submitted'] == true) {
       Navigator.of(context).pop(true);
+    } else if (exitAfterSave) {
+      Navigator.of(context).pop(false);
     } else if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
@@ -139,6 +146,7 @@ class _AppreciationQuestionnaireScreenState
       } else {
         _answers[key] = value;
       }
+      _hasUnsavedChanges = true;
       if (_missingField == key) _missingField = null;
     });
   }
@@ -288,8 +296,16 @@ class _AppreciationQuestionnaireScreenState
     final instructions = english
         ? (section['instructions_en'] ?? section['instructions']) as List
         : section['instructions'] as List;
+    final saveOnExit = widget.phase == 'after' &&
+        !browseLocally &&
+        _hasUnsavedChanges;
     return PopScope(
-      canPop: !_busy,
+      canPop: !_busy && !saveOnExit,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && saveOnExit && !_busy) {
+          _save(_section, submit: false, exitAfterSave: true);
+        }
+      },
       child: Scaffold(
         appBar: AppBar(title: Text(title)),
         body: SafeArea(
@@ -362,6 +378,19 @@ class _AppreciationQuestionnaireScreenState
                   ),
                 ),
               ),
+              if (widget.phase == 'after' && !browseLocally)
+                TextButton(
+                  onPressed: _busy
+                      ? null
+                      : () {
+                          if (_hasUnsavedChanges) {
+                            _save(_section, submit: false, exitAfterSave: true);
+                          } else {
+                            Navigator.of(context).pop();
+                          }
+                        },
+                  child: Text(l10n.researchQuestionnaireSaveAndExit),
+                ),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Row(

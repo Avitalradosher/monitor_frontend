@@ -11,6 +11,7 @@ import 'package:heart_feedback/game/forest_trail_screen.dart';
 import 'package:heart_feedback/experiment/assessment_screen.dart';
 import 'package:heart_feedback/shell/leave_session_dialog.dart';
 import 'package:heart_feedback/game/trail_unlock_store.dart';
+import 'package:heart_feedback/game/score_reveal_screen.dart';
 import 'package:heart_feedback/shell/qa_skip.dart';
 import 'package:heart_feedback/l10n/app_localizations_he.dart';
 import 'package:heart_feedback/l10n/l10n.dart';
@@ -88,21 +89,22 @@ void main() {
   testWidgets('double tap unlocks current step in place and reveals Start',
       (tester) async {
     final completedAt =
-        jsonEncode({'1': DateTime.now().toUtc().toIso8601String()});
+        jsonEncode({'2': DateTime.now().toUtc().toIso8601String()});
     final progress = {
       'participant_code': 'DEMO',
       'trial_id': 1,
       'status': 'training',
-      'current_session': 1,
-      'trail_step': 2,
+      'current_session': 2,
+      'trail_step': 3,
       'has_pre_assessment': true,
       'has_post_assessment': false,
-      'completed_session_numbers': <int>[],
+      'completed_session_numbers': [1],
       'training_mode': 'ppg',
     };
     SharedPreferences.setMockInitialValues({
       'experiment_progress_v1': jsonEncode(progress),
       'trail_step_completed_at_v1': completedAt,
+      'experiment_trail_scores_v1': jsonEncode({'1': 91, '2': 72, '10': 93}),
       'trail_coach_done_v1': true,
     });
     await http.runWithClient(() async {
@@ -111,17 +113,37 @@ void main() {
         await tester.pump(const Duration(milliseconds: 100));
       }
       var map = tester.widget<TrailMap>(find.byType(TrailMap));
-      expect(map.lockedSteps, contains(2));
+      expect(map.lockedSteps, contains(3));
       expect(map.ctaStep, isNull);
-      final node = find.byKey(map.nodeKeys[2]!);
+      expect(map.countdownStep, 3);
+      expect(find.text(map.countdownLabel!), findsOneWidget);
+      expect(find.text('91%'), findsNothing);
+      expect(find.text('93%'), findsNothing);
+      final score = find.text('72%');
+      expect(score, findsOneWidget);
+      await tester.tap(score);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(
+        tester.widget<ScoreRevealScreen>(find.byType(ScoreRevealScreen))
+            .roundScore,
+        72,
+      );
+      tester.state<NavigatorState>(find.byType(Navigator)).pop();
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.byType(ScoreRevealScreen), findsNothing);
+      final node = find.byKey(const ValueKey('trail-node-3'));
       await tester.tap(node);
       await tester.pump(const Duration(milliseconds: 60));
       await tester.tap(node);
       await tester.pump(const Duration(milliseconds: 350));
       map = tester.widget<TrailMap>(find.byType(TrailMap));
-      expect(map.lockedSteps, isNot(contains(2)));
-      expect(map.lockedSteps, contains(3));
-      expect(map.ctaStep, 2);
+      expect(map.lockedSteps, isNot(contains(3)));
+      expect(map.lockedSteps, contains(4));
+      expect(map.ctaStep, 3);
+      expect(map.countdownLabel, isNull);
       expect(find.textContaining('QA'), findsNothing);
       // Jump ahead without finishing either the current or intervening steps.
       final futureNode = find.byKey(const ValueKey('trail-node-5'));
@@ -134,9 +156,9 @@ void main() {
       map = tester.widget<TrailMap>(find.byType(TrailMap));
       expect(map.activeStep, 5);
       expect(map.ctaStep, 5);
-      expect(map.currentSession, 1);
+      expect(map.currentSession, 2);
       expect(map.lockedSteps, isNot(contains(5)));
-      expect(map.lockedSteps, containsAll([2, 3, 4, 6]));
+      expect(map.lockedSteps, containsAll([3, 4, 6]));
       map.onCtaPressed!();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));

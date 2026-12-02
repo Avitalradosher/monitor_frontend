@@ -67,6 +67,7 @@ class ProtocolRoundShell extends StatelessWidget {
             child: child,
             action: action,
             actionSafeBottom: false,
+            scrollAction: true,
           ),
         ),
         ProtocolRoundFooter(
@@ -84,6 +85,7 @@ class ProtocolCenteredScrollBody extends StatelessWidget {
   final Widget child;
   final Widget? action;
   final bool actionSafeBottom;
+  final bool scrollAction;
   final EdgeInsets padding;
 
   const ProtocolCenteredScrollBody({
@@ -91,36 +93,50 @@ class ProtocolCenteredScrollBody extends StatelessWidget {
     required this.child,
     this.action,
     this.actionSafeBottom = true,
+    this.scrollAction = false,
     this.padding = kCenteredBodyPadding,
   });
 
   @override
   Widget build(BuildContext context) {
+    final footer = action == null
+        ? null
+        : AppActionArea(safeBottom: actionSafeBottom, child: action!);
     final content = LayoutBuilder(
       builder: (context, constraints) {
-        final minH = constraints.maxHeight;
         return SingleChildScrollView(
-          padding: padding,
+          padding: scrollAction && footer != null ? EdgeInsets.zero : padding,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: minH > 0
-                  ? (minH - padding.vertical).clamp(0.0, double.infinity)
-                  : 0,
+              minHeight: scrollAction && footer != null
+                  ? constraints.maxHeight
+                  : (constraints.maxHeight - padding.vertical)
+                      .clamp(0.0, double.infinity),
             ),
-            child: Center(
-                child: ConstrainedBox(
-                    constraints:
-                        const BoxConstraints(maxWidth: AppLayout.contentWidth),
-                    child: child)),
+            child: scrollAction && footer != null
+                ? Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Padding(padding: padding, child: _centeredContent()),
+                      footer,
+                    ],
+                  )
+                : _centeredContent(),
           ),
         );
       },
     );
-    if (action == null) return content;
-    return Column(children: [
-      Expanded(child: content),
-      AppActionArea(safeBottom: actionSafeBottom, child: action!)
-    ]);
+    if (footer == null || scrollAction) return content;
+    return Column(children: [Expanded(child: content), footer]);
+  }
+
+  Widget _centeredContent() {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: AppLayout.contentWidth),
+        child: child,
+      ),
+    );
   }
 }
 

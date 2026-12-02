@@ -1,4 +1,8 @@
 {
+  "researchQuestionnaireAfterPending": "נותר למלא שאלון סיום",
+  "researchQuestionnaireAfterInProgress": "שאלון הסיום בתהליך",
+  "researchQuestionnaireStartAfter": "התחילו את שאלון הסיום",
+  "researchQuestionnaireSaveAndExit": "שמרו וצאו",
   "researchQuestionnaireProgress": "חלק {current} מתוך {total}",
   "researchQuestionnaireResumeAfter": "המשך לשאלוני הסיום",
   "researchQuestionnaireSubmit": "הגשת השאלונים",
@@ -94,28 +98,28 @@
       "score": { "type": "int" }
     }
   },
-  "preAssessmentIntro": "תקליטו את הדופק, תספרו את הפעימות שחשתם, ותדרגו את הביטחון שלכם.\n\nההקלטה הראשונה נמשכת 15 שניות. אחר כך תחזרו על אותם צעדים עוד כמה פעמים (האורך ישתנה ולא יוצג).\n\nלבסוף תשמעו זוגות של מקצבים ותבחרו איזה מהם מתאים לכם.",
-  "postAssessmentIntro": "אותה הערכה כמו בהתחלה: חמישה ניסיונות ספירת פעימות, ואז שישה בחירות מקצב.\n\nההקלטה הראשונה נמשכת 15 שניות; בשאר הזמן מוסתר.",
-  "assessmentGateBody": "בהערכה זו יש 9 סבבים והיא נמשכת כ־5 דקות.\n\nשימו לב: אחרי שמתחילים אי אפשר לסגור את ההערכה — אחרת תצטרכו להתחיל מההתחלה.",
+  "preAssessmentIntro": "תקליטו את הדופק ותספרו את הפעימות בשלושה סבבים. לאחר מכן תבצעו שש התאמות קצב.",
+  "postAssessmentIntro": "כמו בהערכה המקדימה, תספרו את פעימות הלב בשלושה סבבים ולאחר מכן תבצעו שש התאמות קצב.",
+  "assessmentGateBody": "ההערכה נמשכת כ־5 דקות וכוללת 3 סבבי ספירה ו־6 התאמות קצב.\n\nאם תצאו לפני הסיום, תצטרכו להתחיל את ההערכה מחדש.",
   "assessmentStep1Body": "הקליטו את הדופק כפי שלמדתם.\n\nספרו את פעימות הלב בזמן ההקלטה, בלי לגעת בחזה או בדופק.\n\nהתחילו לספור בצפצוף הראשון ועצרו בצפצוף השני.",
   "assessmentAfterStep1Body": "חזרו על המשימה בשני סבבים נוספים באורכים שונים. ספרו בין הצפצופים. הישארו בלי לזוז עד להנחיה להרים את האצבע.",
   "assessmentHalfwayMatchBody": "כעת: שש התאמות קצב. הרגישו את פעימות הלב בזמן המדידה — בלי לספור ובלי צפצופים. המתינו להנחיה הקולית ואז התאימו את הקצב.",
   "assessmentGoodJob": "כל הכבוד",
-  "assessmentStartStep": "התחילו שלב {current}/{total}",
+  "assessmentStartStep": "התחילו חלק {current} מתוך {total}",
   "@assessmentStartStep": {
     "placeholders": {
       "current": { "type": "int" },
       "total": { "type": "int" }
     }
   },
-  "assessmentGoodJobStartStep": "כל הכבוד, התחילו שלב {current}/{total}.",
+  "assessmentGoodJobStartStep": "כל הכבוד! התחילו חלק {current} מתוך {total}.",
   "@assessmentGoodJobStartStep": {
     "placeholders": {
       "current": { "type": "int" },
       "total": { "type": "int" }
     }
   },
-  "assessmentStepProgress": "שלב {current}/{total}",
+  "assessmentStepProgress": "חלק {current} מתוך {total}",
   "@assessmentStepProgress": {
     "placeholders": {
       "current": { "type": "int" },
@@ -125,8 +129,9 @@
   "assessmentAbandonTitle": "לצאת מההערכה?",
   "assessmentAbandonBody": "אם תצאו עכשיו תצטרכו להתחיל את ההערכה מההתחלה.",
   "assessmentAbandonConfirm": "יציאה",
-  "assessmentPreFinishBody": "סיימתם את השלב הראשון והארוך ביותר במסע שלכם.\n\nהשלבים הבאים יהיו קצרים בהרבה. צריך להשלים 9 תוך שבועיים, עם לפחות יום אחד בין כל שלב.",
-  "assessmentPostFinishBody": "סיימתם את המסע.\n\nתודה שתרמתם למחקר שלנו — הוא משרת מטרה חשובה.",
+  "assessmentPreFinishBody": "סיימתם את ההערכה המקדימה. כל תרגול נמשך כ־2 דקות, והערכת הסיום נמשכת כ־5 דקות.\n\nהשלב הבא נפתח 24 שעות אחרי סיום השלב הנוכחי.",
+  "assessmentPostFinishBody": "הערכת סיום הושלמה.\n\nתודה רבה על השתתפותכם במחקר ❤️\n\nנותר עוד למלא שאלון סיום",
+  "assessmentPostFinishAction": "מעבר למילוי השאלון",
   "nextAction": "הבא",
   "practiceStageHeader": "{ordinal, select, first{שלב 2 — תרגול ראשון} second{שלב 3 — תרגול שני} third{שלב 4 — תרגול שלישי} fourth{שלב 5 — תרגול רביעי} fifth{שלב 6 — תרגול חמישי} sixth{שלב 7 — תרגול שישי} seventh{שלב 8 — תרגול שביעי} eighth{שלב 9 — תרגול שמיני} other{תרגול {number}}}",
   "@practiceStageHeader": {
@@ -223,10 +228,10 @@
   "qualityPracticeStepSubtitle": "השיגו 3 קריאות טובות ברצף.",
   "findYourCamera": "מצאו את המצלמה",
   "findYourPulseCamera": "מצאו את מצלמת הדופק",
-  "coverRearLensHint": "כסו את המצלמה עד שהאצבע ממלאת את התצוגה. הישארו בלי לזוז והקשיבו להנחיה הקולית.",
-  "noChangeTryNextCamera": "אין שינוי? נסו עדשה אחרת, או לחצו על נסו מצלמה הבאה.",
+  "coverRearLensHint": "כסו את העדשה במלואה עד שהאצבע ממלאת את התצוגה. הישארו בלי לזוז והקשיבו להנחיה הקולית.",
+  "noChangeTryNextCamera": "התצוגה לא השתנתה? נסו עדשה אחרת או לחצו על ״נסו את המצלמה הבאה״.",
   "holdStillOnLens": "החזיקו יציב על העדשה…",
-  "tryNextCamera": "נסו מצלמה הבאה",
+  "tryNextCamera": "נסו את המצלמה הבאה",
   "thisIsYourPulseCamera": "זו מצלמת הדופק שלכם",
   "remember": "זכרו",
   "whichLensYouCovered": " איזו עדשה כיסיתם — השתמשו באותה עדשה בכל הקריאה.",
@@ -236,9 +241,9 @@
   "somethingWentWrong": "משהו השתבש.",
   "instructionCaption1": "מצאו מקום נוח ושקט עם Wi‑Fi.",
   "instructionCaption2": "לחצו על התחלה, ואז הפכו את הטלפון.",
-  "instructionCaption3a": "הניחו את היד על הטלפון וכסו את העדשה התחתונה באצבע.",
-  "instructionCaption3b": "הקשיבו להנחיה הקולית והשאירו את האצבע יציבה.",
-  "instructionCaption4a": "הרימו את האצבע רק לאחר ההנחיה הקולית.",
+  "instructionCaption3a": "כסו את כל העדשה שזיהיתם עם כרית האצבע.",
+  "instructionCaption3b": "החזיקו בעדינות ובלי לזוז.",
+  "instructionCaption4a": "הרימו את האצבע רק כשהקול אומר שאפשר.",
   "instructionCaption4b": "הפכו את הטלפון חזרה והמשיכו בהוראות.",
   "readyForQualityPractice": "תרגלו הקלטה נכונה של הדופק.",
   "nextYoullTakeShortReadings": "בשלב הבא תבצעו קריאות קצרות עד שתשיגו 3 קריאות טובות ברצף.",
@@ -248,7 +253,7 @@
   "tutorialCompleteTitle": "המדריך הושלם",
   "get3GoodReadings": "השיגו 3 קריאות טובות ברצף.",
   "startPractice": "התחלת תרגול",
-  "practiceRetryHint": "נסו שוב. שמרו על יד יציבה, אצבע על המצלמה, ואל תזוזו במהלך ההקלטה.",
+  "practiceRetryHint": "נסו שוב. כסו את העדשה במלואה והחזיקו את היד יציבה.",
   "tutorialComplete": "המדריך הושלם!",
   "successful": "הצלחה",
   "notSuccessful": "לא הצליח",
@@ -263,17 +268,17 @@
   "durationAndPeaks": "משך: {duration} שנ׳  |  פיקים: {peaks}",
   "windowTimeRange": "{start} שנ׳ – {end} שנ׳",
   "windowLabelProb": "{label}  ({prob}% טוב)",
-  "pressStartThenFlip": "כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה באצבע.\n\nעקבו אחר ההנחיות הקוליות.",
+  "pressStartThenFlip": "כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה במלואה עם האצבע.\n\nעקבו אחר ההנחיות הקוליות.",
   "flashOnPreparing": "פלאש דולק — מתכוננים…",
   "liftFingerMoment": "הרימו את האצבע לרגע…",
-  "coverLensHoldStill": "כסו את העדשה והחזיקו יציב.",
+  "coverLensHoldStill": "כסו את העדשה במלואה והחזיקו יציב.",
   "holdStill": "החזיקו יציב…",
   "cameraFrameFailure": "יש בעיה בעיבוד תמונת המצלמה. צאו מהמסך ופתחו אותו מחדש.",
   "fingerNotDetected": "האצבע לא זוהתה. התאימו את המיקום או לחצו על ביטול.",
-  "wrongCameraHint": "מצלמה שגויה. נסו שוב עם מצלמה אחרת.",
-  "preferredCameraPlacementHint": "כסו את אותה עדשה אחורית שזיהיתם והחזיקו יציב.",
+  "wrongCameraHint": "ודאו שהאצבע מכסה במלואה את העדשה הנכונה.",
+  "preferredCameraPlacementHint": "כסו במלואה את אותה עדשה אחורית שזיהיתם והחזיקו יציב.",
   "readingError": "שגיאת קריאה",
-  "badReadingDialogBody": "נסו שוב. ודאו שהיד יציבה, האצבע מכסה את המצלמה, ואתם לא זזים במהלך ההקלטה.",
+  "badReadingDialogBody": "נסו שוב. כסו את העדשה במלואה עם האצבע והחזיקו את היד יציבה בזמן ההקלטה.",
   "piloteRecording": "הקלטת פיילוט",
   "qualityTestTitle": "בדיקת איכות",
   "practiceReading": "קריאת תרגול",
@@ -377,7 +382,7 @@
   "prepCardProfileTitle": "מילוי פרטים אישיים",
   "prepCardProfileSubtitle": "שם וטלפון",
   "prepCardQuestionnaireTitle": "שאלון",
-  "prepCardQuestionnaireSubtitle": "יתווסף בהמשך",
+  "prepCardQuestionnaireSubtitle": "מילוי שאלוני הפתיחה של המחקר",
   "prepCardCameraTitle": "הכנה לשימוש במצלמה",
   "prepCardCameraSubtitle": "הדרכה קצרה",
   "prepCardQualityTitle": "איך משתמשים במצלמה לקריאת הדופק?",
@@ -385,10 +390,9 @@
   "prepCardCompleted": "הושלם",
   "prepStartTraining": "התחלת האימון",
   "prepStartLockedHint": "זמין לאחר השלמת ההכנה",
-  "questionnaireComingSoon": "יתווסף בהמשך",
   "approveAction": "אישור",
   "cameraFindTitle": "מצאו את המצלמה שתשתמשו בה במהלך התרגול",
-  "cameraFindBody": "בכל פעם כסו מצלמה אחרת (מצלמות אחוריות) עם האצבע עד שתראו שהאצבע מכסה את התצוגה.",
+  "cameraFindBody": "כסו בכל פעם עדשה אחורית אחרת, עד שהאצבע תמלא את התצוגה.",
   "cameraRememberTitle": "זכרו: זו המצלמה לתרגול",
   "cameraRememberHint": "אם תשכחו אחר כך, תוכלו למצוא את החלק הזה בתפריט התחתון של האפליקציה.",
   "pulseGuideComicsTitle": "שלבי קריאת הדופק",
@@ -403,7 +407,7 @@
       "minutes": { "type": "int" }
     }
   },
-  "protocolRecordingReadyCaption": "כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה באצבע.\n\nעקבו אחר ההנחיות הקוליות.",
+  "protocolRecordingReadyCaption": "כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה במלואה עם האצבע.\n\nעקבו אחר ההנחיות הקוליות.",
   "firstName": "שם פרטי",
   "lastName": "שם משפחה",
   "phoneNumber": "מספר טלפון",
@@ -420,40 +424,30 @@
   "appreciationQ1": "כמה מוטיבציה יש לכם לשים לב לדופק? (1–5)",
   "appreciationQ2": "כמה אתם בטוחים שאתם יכולים להרגיש את הדופק? (1–5)",
   "appreciationQ3": "הערה קצרה על איך אתם מרגישים היום (רשות)",
-  "timingTitle": "לוח תרגולים",
+  "timingTitle": "תזכורות למסלול",
   "timingIntro": "צריך להשלים 10 שלבים תוך שבועיים. השלב הראשון והאחרון אורכים כ־5 דקות כל אחד; האחרים כ־2 דקות כל אחד.",
-  "timingNotificationsHint": "אפשר להשתמש במערכת ההתראות שלנו כדי לקבוע תזכורות לתרגולים.",
+  "timingNotificationsHint": "אפשר לקבוע תזכורות לתרגולים ולהערכות.",
   "timingScrollToReminders": "תזכורות רשות — גללו למטה",
   "timingRemindersSection": "זמני תזכורת",
   "timingEnableReminders": "הפעלת תזכורות וסיום",
   "timingFinish": "סיום",
   "timingFinishedNoNotifs": "ההכנה הסתיימה. התזכורות כבויות.",
   "timingIsraelNote": "כל הזמנים לפי שעון ישראל (Asia/Jerusalem).",
-  "timingSessionLabel": "תרגול {number}",
-  "@timingSessionLabel": {
+  "timingStepDuration": "כ־{minutes} דקות",
+  "@timingStepDuration": {
     "placeholders": {
-      "number": { "type": "int" }
+      "minutes": { "type": "int" }
     }
   },
-  "timingSessionKindPre": "הערכה מקדימה (~5 דק׳)",
-  "timingSessionKindTraining": "אימון {number} (~2 דק׳)",
-  "@timingSessionKindTraining": {
-    "placeholders": {
-      "number": { "type": "int" }
-    }
-  },
-  "timingSessionKindPost": "הערכת סיום (~5 דק׳)",
   "timingPickDate": "תאריך",
   "timingPickTime": "שעה",
   "timingSave": "שמירת לוח ותזכורות",
   "timingSaved": "הלוח נשמר.",
   "timingSaveFailed": "לא הצלחנו לסנכרן את הלוח לשרת. ייתכן שהתזכורות עדיין הוגדרו במכשיר.",
   "timingNotifPermissionDenied": "ההרשאה להתראות נדחתה. הלוח נשמר, אבל תזכורות לא יופיעו.",
-  "timingNotifTitle": "תזכורת לתרגול דופק",
-  "timingNotifBody": "תרגול {number} מתוכנן עכשיו (~{minutes} דק׳).",
+  "timingNotifBody": "הגיע הזמן לשלב שתזמנתם. משך משוער: {minutes} דקות.",
   "@timingNotifBody": {
     "placeholders": {
-      "number": { "type": "int" },
       "minutes": { "type": "int" }
     }
   }

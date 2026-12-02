@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:heart_feedback/experiment/experiment_store.dart';
+import 'package:heart_feedback/experiment/experiment_models.dart';
 import 'package:heart_feedback/l10n/l10n.dart';
 import 'package:heart_feedback/prep/prep_progress_store.dart';
 import 'package:heart_feedback/prep/session_reminder_service.dart';
@@ -104,10 +105,10 @@ class _SessionTimingScreenState extends State<SessionTimingScreen> {
     if (mounted) setState(() => _loading = false);
   }
 
-  String _kindLabel(AppLocalizations l10n, int step) {
-    if (step == 1) return l10n.timingSessionKindPre;
-    if (step == 10) return l10n.timingSessionKindPost;
-    return l10n.timingSessionKindTraining(step - 1);
+  String _stepLabel(AppLocalizations l10n, int step) {
+    if (isPreTrailStep(step)) return l10n.assessmentSessionHeaderPre;
+    if (isPostTrailStep(step)) return l10n.assessmentSessionHeaderPost;
+    return l10n.practiceSessionHeader(trainingSessionForTrailStep(step)!);
   }
 
   Future<void> _pickDate(int index) async {
@@ -185,8 +186,8 @@ class _SessionTimingScreenState extends State<SessionTimingScreen> {
           return (
             trailStep: s.trailStep,
             scheduledUtc: utc,
-            title: l10n.timingNotifTitle,
-            body: l10n.timingNotifBody(s.trailStep, minutes),
+            title: _stepLabel(l10n, s.trailStep),
+            body: l10n.timingNotifBody(minutes),
           );
         }).toList();
         await SessionReminderService.instance.scheduleAll(notifSlots);
@@ -359,7 +360,7 @@ class _SessionTimingScreenState extends State<SessionTimingScreen> {
           Row(children: [
             Expanded(
               child: Text(
-                l10n.timingSessionLabel(slot.trailStep),
+                _stepLabel(l10n, slot.trailStep),
                 style: const TextStyle(
                   color: Colors.white,
                   fontSize: AppType.body,
@@ -379,7 +380,7 @@ class _SessionTimingScreenState extends State<SessionTimingScreen> {
           ]),
           const SizedBox(height: 4),
           Text(
-            _kindLabel(l10n, slot.trailStep),
+            l10n.timingStepDuration(durationMinutesForTrailStep(slot.trailStep)),
             style: const TextStyle(
                 color: Colors.white70, fontSize: AppType.secondary),
           ),

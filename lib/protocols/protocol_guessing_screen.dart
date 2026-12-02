@@ -28,20 +28,20 @@ class _ProtocolGuessingScreenState extends State<ProtocolGuessingScreen> {
   final TextEditingController _guessController = TextEditingController();
   final FocusNode _guessFocus = FocusNode();
   double _confidence = 50.0;
-  bool _keyboardDismissed = false;
+  bool _confidenceSelected = false;
+
+  int? get _parsedGuess => int.tryParse(_guessController.text.trim());
 
   void _dismissKeyboard() {
-    final parsed = int.tryParse(_guessController.text.trim());
-    if (parsed == null) return;
+    if (_parsedGuess == null) return;
     _guessFocus.unfocus();
     FocusScope.of(context).unfocus();
     SystemChannels.textInput.invokeMethod('TextInput.hide');
-    setState(() => _keyboardDismissed = true);
   }
 
   void _submit() {
-    final parsed = int.tryParse(_guessController.text.trim());
-    if (parsed == null) return;
+    final parsed = _parsedGuess;
+    if (parsed == null || !_confidenceSelected) return;
     Navigator.of(context).pop((parsed, _confidence));
   }
 
@@ -87,7 +87,9 @@ class _ProtocolGuessingScreenState extends State<ProtocolGuessingScreen> {
       body: ProtocolRoundShell(
         action: ProtocolPrimaryButton(
           label: l10n.continueAction,
-          onPressed: _submit,
+          onPressed: _parsedGuess != null && _confidenceSelected
+              ? _submit
+              : null,
         ),
         roundNumber: roundNumber,
         totalRounds: widget.totalRounds,
@@ -115,7 +117,7 @@ class _ProtocolGuessingScreenState extends State<ProtocolGuessingScreen> {
               style:
                   const TextStyle(color: Colors.white, fontSize: AppType.title),
               textAlign: TextAlign.center,
-              onTap: () => setState(() => _keyboardDismissed = false),
+              onChanged: (_) => setState(() {}),
               onSubmitted: (_) => _dismissKeyboard(),
               decoration: InputDecoration(
                 filled: true,
@@ -148,9 +150,13 @@ class _ProtocolGuessingScreenState extends State<ProtocolGuessingScreen> {
               label: l10n.percentValue('${_confidence.round()}'),
               activeColor: AppColors.accent,
               inactiveColor: Colors.grey[700],
-              onChanged: (value) {
-                if (!_keyboardDismissed) _dismissKeyboard();
-                setState(() => _confidence = value);
+              onChanged: (value) => setState(() => _confidence = value),
+              onChangeEnd: (value) {
+                if (_guessFocus.hasFocus) _dismissKeyboard();
+                setState(() {
+                  _confidence = value;
+                  _confidenceSelected = true;
+                });
               },
             ),
             Text(

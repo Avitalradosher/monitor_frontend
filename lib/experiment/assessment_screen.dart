@@ -240,17 +240,18 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
           appBar: AppBar(title: Text(_sessionHeader(l10n))),
           body: ProtocolCenteredScrollBody(
             action: ProtocolPrimaryButton(
-              label: l10n.continueAction,
+              label: _isPre
+                  ? l10n.continueAction
+                  : l10n.assessmentPostFinishAction,
               onPressed: () => Navigator.of(ctx).pop(),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  _isPre ? '🎉' : '❤️',
-                  style: const TextStyle(fontSize: 56),
-                ),
-                const SizedBox(height: 20),
+                if (_isPre) ...[
+                  const Text('🎉', style: TextStyle(fontSize: 56)),
+                  const SizedBox(height: 20),
+                ],
                 _InstructionParagraphs(
                   text: _isPre
                       ? l10n.assessmentPreFinishBody
@@ -395,20 +396,20 @@ class _AssessmentScreenState extends State<AssessmentScreen> {
     final measurements = <StageMeasurement>[
       for (final (index, trial) in _trials.indexed)
         if (StageMeasurement.fromSession(
-          trial.sessionData,
-          index: index + 1,
-          kind: 'count',
-          durationSeconds: trial.netStableSec,
-        )
+              trial.sessionData,
+              index: index + 1,
+              kind: 'count',
+              durationSeconds: trial.netStableSec,
+            )
             case final measurement?)
           measurement,
       for (final (index, match) in _matches.indexed)
         if (StageMeasurement.fromSession(
-          match.sessionData,
-          index: assessmentCountTrialCount + index + 1,
-          kind: 'match',
-          durationSeconds: assessmentMatchNetSec,
-        )
+              match.sessionData,
+              index: assessmentCountTrialCount + index + 1,
+              kind: 'match',
+              durationSeconds: assessmentMatchNetSec,
+            )
             case final measurement?)
           measurement,
     ];

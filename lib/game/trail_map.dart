@@ -1,8 +1,9 @@
 import 'dart:math' as math;
+import 'dart:ui' show FontFeature;
 
 import 'package:flutter/material.dart';
+import 'package:heart_feedback/experiment/experiment_models.dart';
 import 'package:heart_feedback/l10n/l10n.dart';
-import 'package:heart_feedback/shell/app_design.dart';
 import 'package:heart_feedback/shell/app_navigation.dart';
 
 // ─────────────────────────────────────────────
@@ -31,9 +32,10 @@ class TrailMap extends StatefulWidget {
   final VoidCallback? onCtaPressed;
   final bool ctaEnabled;
 
-  /// Ephemeral “opens tomorrow” tip targeting this locked step.
-  final int? tomorrowHintStep;
-  final String? tomorrowHintText;
+  /// The next step with a known unlock time.
+  final int? countdownStep;
+  final String? countdownLabel;
+  final ValueChanged<int>? onReplayScore;
 
   /// Hidden double-tap shortcut; the parent decides whether to unlock or enter.
   final void Function(int trailStep)? onQaEnterStep;
@@ -55,8 +57,9 @@ class TrailMap extends StatefulWidget {
     this.ctaLabel,
     this.onCtaPressed,
     this.ctaEnabled = true,
-    this.tomorrowHintStep,
-    this.tomorrowHintText,
+    this.countdownStep,
+    this.countdownLabel,
+    this.onReplayScore,
     this.onQaEnterStep,
     this.onSelectStep,
   });
@@ -69,8 +72,6 @@ class TrailMapState extends State<TrailMap>
     with TickerProviderStateMixin, WidgetsBindingObserver, RouteAware {
   late AnimationController _pulseController;
   late AnimationController _fireflyController;
-  late AnimationController _bubbleController;
-  int? _bubbleStep;
   final _scroll = ScrollController();
   bool _needsFocus = true;
   double _topPad = 0;
@@ -104,7 +105,8 @@ class TrailMapState extends State<TrailMap>
     super.didUpdateWidget(oldWidget);
     if (oldWidget.currentSession != widget.currentSession ||
         oldWidget.activeStep != widget.activeStep ||
-        (!oldWidget.ctaEnabled && widget.ctaEnabled)) _needsFocus = true;
+        (!oldWidget.ctaEnabled && widget.ctaEnabled))
+      _needsFocus = true;
   }
 
   @override
@@ -119,10 +121,6 @@ class TrailMapState extends State<TrailMap>
       vsync: this,
       duration: const Duration(seconds: 6),
     )..repeat();
-    _bubbleController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 420),
-    );
   }
 
   @override
@@ -132,7 +130,6 @@ class TrailMapState extends State<TrailMap>
     _scroll.dispose();
     _pulseController.dispose();
     _fireflyController.dispose();
-    _bubbleController.dispose();
     super.dispose();
   }
 
@@ -145,17 +142,6 @@ class TrailMapState extends State<TrailMap>
 
   double _nodeY(int index, double segmentHeight) =>
       _topPad + index * segmentHeight;
-
-  void _toggleScoreBubble(int trailStep) {
-    final score = widget.sessionScores[trailStep];
-    if (score == null) return;
-    if (_bubbleStep == trailStep) {
-      setState(() => _bubbleStep = null);
-      return;
-    }
-    setState(() => _bubbleStep = trailStep);
-    _bubbleController.forward(from: 0);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +170,6 @@ class TrailMapState extends State<TrailMap>
           animation: Listenable.merge([
             _pulseController,
             _fireflyController,
-            _bubbleController,
           ]),
           builder: (context, _) {
             return LayoutBuilder(
@@ -232,13 +217,24 @@ class TrailMapState extends State<TrailMap>
                         width: width,
                         segmentHeight: segmentHeight,
                       ),
-                      if (_bubbleStep != null)
-                        _scoreBubble(
-                          trailStep: _bubbleStep!,
-                          totalNodes: totalNodes,
-                          width: width,
-                          segmentHeight: segmentHeight,
-                        ),
+                      for (final entry in widget.sessionScores.entries)
+                        if (_showsScore(entry.key))
+                          _nodeBubble(
+                            index: totalNodes - entry.key,
+                            width: width,
+                            segmentHeight: segmentHeight,
+                            label: context.l10n.percentValue(
+                              '${entry.value}',
+                            ),
+                            semanticLabel: context.l10n
+                                .trailSessionScoreBubble(
+                                  entry.key,
+                                  entry.value,
+                                ),
+                            onTap: widget.onReplayScore == null
+                                ? null
+                                : () => widget.onReplayScore!(entry.key),
+                          ),
                       if (widget.ctaStep != null &&
                           widget.ctaLabel != null &&
                           widget.onCtaPressed != null)
@@ -248,13 +244,14 @@ class TrailMapState extends State<TrailMap>
                           width: width,
                           segmentHeight: segmentHeight,
                         ),
-                      if (widget.tomorrowHintStep != null &&
-                          widget.tomorrowHintText != null)
-                        _tomorrowHintBubble(
-                          trailStep: widget.tomorrowHintStep!,
-                          totalNodes: totalNodes,
+                      if (widget.countdownStep != null &&
+                          widget.countdownLabel != null)
+                        _nodeBubble(
+                          index: totalNodes - widget.countdownStep!,
                           width: width,
                           segmentHeight: segmentHeight,
+                          label: widget.countdownLabel!,
+                          icon: Icons.timer_outlined,
                         ),
                     ],
                   ),
@@ -300,115 +297,97 @@ class TrailMapState extends State<TrailMap>
     );
   }
 
-  Widget _tomorrowHintBubble({
-    required int trailStep,
-    required int totalNodes,
+  bool _showsScore(int step) =>
+      trainingSessionForTrailStep(step) != null &&
+      step <= widget.totalSessions &&
+      (step <= widget.currentSession || widget.onSelectStep != null);
+
+  Widget _nodeBubble({
+    required int index,
     required double width,
     required double segmentHeight,
+    required String label,
+    String? semanticLabel,
+    IconData? icon,
+    VoidCallback? onTap,
   }) {
-    final i = totalNodes - trailStep;
-    final x = _nodeX(i, width);
-    final y = _nodeY(i, segmentHeight);
-    final nodeOnLeft = x < width * 0.5;
+    final x = _nodeX(index, width);
+    final y = _nodeY(index, segmentHeight);
+    final nodeOnLeft = x < width / 2;
     const gap = 28.0;
+    const background = Color(0xFF203820);
+    const foreground = Color(0xFFE8F5D8);
+    final pointer = Transform.rotate(
+      angle: nodeOnLeft ? -math.pi / 2 : math.pi / 2,
+      child: const Icon(Icons.arrow_drop_up, color: background, size: 16),
+    );
 
-    final bubble = TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 380),
-      curve: Curves.easeOutCubic,
-      builder: (context, t, child) => Opacity(
-        opacity: t,
-        child: Transform.translate(
-          offset: Offset(0, 6 * (1 - t)),
-          child: child,
-        ),
-      ),
-      child: Container(
-        constraints:
-            BoxConstraints(maxWidth: math.min(168, width * 0.6 - gap - 12)),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: const Color(0xFF142214).withValues(alpha: 0.96),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFB8E0C0), width: 1),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Text(
-          widget.tomorrowHintText!,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Color(0xFFE8F5D8),
-            fontSize: AppType.secondary,
-            height: 1.3,
-            fontWeight: FontWeight.w600,
+    final body = Material(
+      color: background,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(6),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[
+                Icon(icon, color: foreground, size: 13),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  textDirection: TextDirection.ltr,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: foreground,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
 
-    if (nodeOnLeft) {
-      return Positioned(left: x + gap, top: y - 28, child: bubble);
-    }
-    return Positioned(right: width - x + gap, top: y - 28, child: bubble);
-  }
-
-  Widget _scoreBubble({
-    required int trailStep,
-    required int totalNodes,
-    required double width,
-    required double segmentHeight,
-  }) {
-    final score = widget.sessionScores[trailStep];
-    if (score == null) return const SizedBox.shrink();
-
-    final i = totalNodes - trailStep;
-    final x = _nodeX(i, width);
-    final y = _nodeY(i, segmentHeight);
-    final onLeft = x < width * 0.5;
-    final t = Curves.easeOutBack.transform(_bubbleController.value);
-    final dx = onLeft ? 28.0 * t : -28.0 * t;
-    final opacity = t.clamp(0.0, 1.0);
-    final label = context.l10n.trailSessionScoreBubble(trailStep, score);
-
     return Positioned(
-      left: onLeft ? x + 18 : null,
-      right: onLeft ? null : (width - x + 18),
-      top: y - 22,
-      child: Opacity(
-        opacity: opacity,
-        child: Transform.translate(
-          offset: Offset(dx, -8 * (1 - t)),
-          child: Material(
-            color: Colors.transparent,
-            child: Container(
-              constraints: BoxConstraints(maxWidth: width * 0.6 - 60),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1A2E1A).withValues(alpha: 0.95),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: const Color(0xFF7BBF50), width: 1.2),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.35),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
+      left: nodeOnLeft ? x + gap : null,
+      right: nodeOnLeft ? null : width - x + gap,
+      top: y - 20,
+      height: 40,
+      child: Center(
+        child: Semantics(
+          label: semanticLabel,
+          excludeSemantics: semanticLabel != null,
+          button: onTap != null,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(0, width * .6 - gap - 8),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              textDirection: TextDirection.ltr,
+              children: [
+                if (nodeOnLeft)
+                  SizedBox(
+                    width: 8,
+                    child: OverflowBox(maxWidth: 16, child: pointer),
                   ),
-                ],
-              ),
-              child: Text(
-                label,
-                style: const TextStyle(
-                  color: Color(0xFFD4E8B0),
-                  fontSize: AppType.secondary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
+                Flexible(child: body),
+                if (!nodeOnLeft)
+                  SizedBox(
+                    width: 8,
+                    child: OverflowBox(maxWidth: 16, child: pointer),
+                  ),
+              ],
             ),
           ),
         ),
@@ -429,11 +408,12 @@ class TrailMapState extends State<TrailMap>
       final trailStep = totalNodes - i;
       if (trailStep < 1 || trailStep > widget.totalSessions) continue;
 
-      final hasScore = widget.sessionScores[trailStep] != null;
-      final completedOrCurrent = trailStep <= widget.currentSession;
+      final canReplay =
+          widget.onReplayScore != null &&
+          _showsScore(trailStep) &&
+          widget.sessionScores.containsKey(trailStep);
       final hasKey = widget.nodeKeys.containsKey(trailStep);
-      final interactive =
-          widget.onSelectStep != null || qa || (completedOrCurrent && hasScore);
+      final interactive = widget.onSelectStep != null || qa || canReplay;
 
       // Always place anchors for coach keys; only interactive when allowed.
       if (!interactive && !hasKey && trailStep != widget.currentSession + 1)
@@ -455,11 +435,12 @@ class TrailMapState extends State<TrailMap>
                     behavior: HitTestBehavior.opaque,
                     onTap: widget.onSelectStep != null
                         ? () => widget.onSelectStep!(trailStep)
-                        : completedOrCurrent && hasScore
-                            ? () => _toggleScoreBubble(trailStep)
-                            : null,
-                    onDoubleTap:
-                        qa ? () => widget.onQaEnterStep!(trailStep) : null,
+                        : canReplay
+                        ? () => widget.onReplayScore!(trailStep)
+                        : null,
+                    onDoubleTap: qa
+                        ? () => widget.onQaEnterStep!(trailStep)
+                        : null,
                     child: const SizedBox.expand(),
                   )
                 : const SizedBox.expand(),

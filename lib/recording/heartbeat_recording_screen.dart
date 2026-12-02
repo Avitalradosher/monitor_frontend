@@ -52,6 +52,17 @@ class HeartbeatRecordingScreen extends StatefulWidget {
 
 class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     with WidgetsBindingObserver {
+  static const _fingerDiagnostics =
+      bool.fromEnvironment('RECORDING_FINGER_DIAGNOSTICS');
+  final _fingerDiagnosticClock = Stopwatch();
+  int _lastFingerLogMs = 0;
+
+  void _logFingerEvent(String event) {
+    if (!_fingerDiagnostics) return;
+    debugPrint('finger_wait t_ms=${_fingerDiagnosticClock.elapsedMilliseconds} '
+        'frames=$_analyzeFrameCounter $event');
+  }
+
   static const Duration _wrongCameraHintDelay = Duration(seconds: 4);
   static const Duration _fingerWaitTimeout = Duration(seconds: 90);
 
@@ -93,6 +104,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
 
   Timer? _animationTimer;
   Timer? _wrongCameraHintTimer;
+  DateTime? _stableFingerSince;
+  DateTime? _lastFingerMetricsAt;
   Timer? _fingerWaitTimeoutTimer;
   Completer<void>? _fingerConfirmedCompleter;
 
@@ -216,14 +229,30 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     setState(() => _cameraController = null);
     await previous?.dispose();
     if (!mounted || _suspended || generation != _cameraGeneration) return;
+    const testAndroid24Fps = bool.fromEnvironment('ANDROID_RECORDING_24_FPS');
     final controller = CameraController(
       description,
       ResolutionPreset.medium,
+      fps: testAndroid24Fps && defaultTargetPlatform == TargetPlatform.android
+          ? 24
+          : null,
       enableAudio: false,
       imageFormatGroup: ImageFormatGroup.yuv420,
     );
     try {
       await controller.initialize();
+      const forceSeparateCamera =
+          bool.fromEnvironment('ANDROID_SEPARATE_CAMERA_SESSION');
+      if (mounted &&
+          !_suspended &&
+          generation == _cameraGeneration &&
+          defaultTargetPlatform == TargetPlatform.android) {
+        if (forceSeparateCamera) {
+          debugPrint('CameraX recording mode: separate (forced)');
+        } else {
+          await controller.prepareForVideoRecording();
+        }
+      }
       if (!mounted || _suspended || generation != _cameraGeneration) {
         await controller.dispose();
         return;
@@ -246,15 +275,24 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     }
   }
 
+  bool get _testWithoutFlash =>
+      const bool.fromEnvironment('ANDROID_RECORDING_NO_FLASH') &&
+      defaultTargetPlatform == TargetPlatform.android;
+
+  FlashMode get _measurementFlashMode =>
+      _testWithoutFlash ? FlashMode.off : FlashMode.torch;
+
   Future<void> _startPreStartBaselineStream() async {
     if (_cameraController?.value.isInitialized != true) return;
     if (_isAwaitingFinger || _isRecording || _isProcessing) return;
 
+    if (_testWithoutFlash) return;
+
     _isPreparingBaseline = true;
     try {
-      await _cameraController!.setFlashMode(FlashMode.torch);
+      await _cameraController!.setFlashMode(_measurementFlashMode);
     } catch (e) {
-      debugPrint('Could not enable flash for pre-start baseline: $e');
+      debugPrint('Could not set measurement flash mode for pre-start baseline: $e');
     }
 
     if (_imageStreamActive) return;
@@ -303,24 +341,86 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     _wrongCameraHintTimer = null;
   }
 
+  bool _canGivePlacementHint(int request) =>
+      mounted &&
+      request == _startRequest &&
+      _isAwaitingFinger &&
+      !_showFrameFailure &&
+      _fingerConfirmedCompleter?.isCompleted == false;
+
   void _scheduleWrongCameraHintIfNeeded() {
-    if (_fingerDetector.phase != FingerWaitPhase.waitingFinger) return;
-    if (_wrongCameraHintTimer != null ||
+    if (_fingerDetector.phase != FingerWaitPhase.waitingFinger ||
+        _wrongCameraHintTimer != null ||
         _showWrongCameraHint ||
         _showFrameFailure) {
       return;
     }
+    final request = _startRequest;
     _wrongCameraHintTimer = Timer(_wrongCameraHintDelay, () {
-      if (!mounted || !_isAwaitingFinger) return;
-      if (_fingerDetector.phase != FingerWaitPhase.waitingFinger) return;
-      setState(() {
-        _voiceHint('camera');
-        _showWrongCameraHint = true;
-        _statusMessage = _hasPreferredCamera
-            ? RecordingFingerCopy.preferredCameraPlacementHint(_l10n)
-            : RecordingFingerCopy.wrongCameraHint(_l10n);
-      });
+      _wrongCameraHintTimer = null;
+      if (!_canGivePlacementHint(request) ||
+          _fingerDetector.phase != FingerWaitPhase.waitingFinger) {
+        return;
+      }
+      unawaited(_giveInitialPlacementHint(request));
     });
+  }
+
+  Future<void> _giveInitialPlacementHint(int request) async {
+    _logFingerEvent('placement_hint');
+    setState(() {
+      _showWrongCameraHint = true;
+      _statusMessage = _cameraPlacementHint;
+    });
+    await _speakPlacementHint('camera');
+    if (!_canGivePlacementHint(request)) return;
+    _wrongCameraHintTimer = Timer(
+      _wrongCameraHintDelay,
+      () => _giveFollowUpPlacementHint(request),
+    );
+  }
+
+  String get _cameraPlacementHint => _hasPreferredCamera
+      ? RecordingFingerCopy.preferredCameraPlacementHint(_l10n)
+      : RecordingFingerCopy.wrongCameraHint(_l10n);
+
+  Future<void> _speakPlacementHint(String cue) async {
+    try {
+      // These prompts have their own cadence, separate from throttled hints.
+      await _voice.speak(_l10n.localeName, cue);
+    } catch (error) {
+      debugPrint('Voice hint failed: $error');
+    }
+  }
+
+  void _giveFollowUpPlacementHint(int request) {
+    _wrongCameraHintTimer = null;
+    if (!_canGivePlacementHint(request)) return;
+    if (_fingerDetector.phase == FingerWaitPhase.holding) {
+      _wrongCameraHintTimer = Timer(
+        FingerPlacementDetector.holdDuration,
+        () => _giveFollowUpPlacementHint(request),
+      );
+      return;
+    }
+
+    final now = DateTime.now();
+    final stableSince = _stableFingerSince;
+    final lastMetrics = _lastFingerMetricsAt;
+    final stableFinger = stableSince != null &&
+        lastMetrics != null &&
+        now.difference(lastMetrics) < const Duration(milliseconds: 500) &&
+        now.difference(stableSince) >= FingerPlacementDetector.holdDuration;
+    if (stableFinger) _fingerDetector.requestBaselineRefresh();
+    _logFingerEvent(stableFinger
+        ? 'placement_follow_up replace baseline_refresh_armed'
+        : 'placement_follow_up camera');
+    setState(() {
+      _statusMessage = stableFinger
+          ? RecordingFingerCopy.baselineFingerOnHint(_l10n)
+          : _cameraPlacementHint;
+    });
+    unawaited(_speakPlacementHint(stableFinger ? 'replace' : 'camera'));
   }
 
   Future<void> _onCameraImage(CameraImage image) async {
@@ -368,9 +468,30 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     _frameWatchdog.analysisFinished(succeeded: metrics != null);
     if (metrics == null) return;
 
+    final now = DateTime.now();
+    final lastMetrics = _lastFingerMetricsAt;
+    _lastFingerMetricsAt = now;
+    if (metrics.skinRatio >= FingerPlacementDetector.skinRatioThreshold &&
+        metrics.luminanceStdDev <= FingerPlacementDetector.maxLuminanceStdDev) {
+      if (lastMetrics == null ||
+          now.difference(lastMetrics) >= const Duration(milliseconds: 500)) {
+        _stableFingerSince = now;
+      }
+      _stableFingerSince ??= now;
+    } else {
+      _stableFingerSince = null;
+    }
+
     final phaseBefore = _fingerDetector.phase;
-    final wasBaseline = phaseBefore == FingerWaitPhase.baseline;
     final confirmed = _fingerDetector.process(metrics);
+    if (_fingerDiagnostics) {
+      final now = _fingerDiagnosticClock.elapsedMilliseconds;
+      if (phaseBefore != _fingerDetector.phase ||
+          now - _lastFingerLogMs >= 1000) {
+        _lastFingerLogMs = now;
+        _logFingerEvent(_fingerDetector.diagnostics(metrics));
+      }
+    }
 
     if (_fingerDetector.phase == FingerWaitPhase.baseline &&
         metrics.skinRatio >= FingerPlacementDetector.baselineSkinAbortRatio) {
@@ -390,11 +511,12 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
         () => _statusMessage = RecordingFingerCopy.holdingFingerHint(_l10n),
       );
     } else if (_fingerDetector.phase == FingerWaitPhase.waitingFinger &&
-        (wasBaseline || !_showWrongCameraHint)) {
+        (phaseBefore != FingerWaitPhase.waitingFinger ||
+            !_showWrongCameraHint)) {
       if (mounted) {
         setState(() {
           _statusMessage = _showWrongCameraHint
-              ? RecordingFingerCopy.wrongCameraHint(_l10n)
+              ? _cameraPlacementHint
               : RecordingFingerCopy.waitingFingerHint(_l10n);
         });
       }
@@ -402,6 +524,7 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     }
 
     if (confirmed) {
+      _cancelWrongCameraHintTimer();
       _frameWatchdog.stop();
       if (_showFrameFailure) setState(() => _showFrameFailure = false);
       _cancelFingerWaitTimeoutTimer();
@@ -434,7 +557,16 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
 
     _isPreparingBaseline = false;
     _fingerDetector.beginFromPreStart();
+    _stableFingerSince = null;
+    _lastFingerMetricsAt = null;
     _analyzeFrameCounter = 0;
+    if (_fingerDiagnostics) {
+      _fingerDiagnosticClock
+        ..reset()
+        ..start();
+      _lastFingerLogMs = 0;
+      _logFingerEvent('start phase=${_fingerDetector.phase.name}');
+    }
     _showWrongCameraHint = false;
     _cancelWrongCameraHintTimer();
     final waiter = Completer<void>();
@@ -449,9 +581,9 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     });
 
     try {
-      await _cameraController!.setFlashMode(FlashMode.torch);
+      await _cameraController!.setFlashMode(_measurementFlashMode);
     } catch (e) {
-      debugPrint('Could not enable flash: $e');
+      debugPrint('Could not set measurement flash mode: $e');
     }
 
     if (!mounted || request != _startRequest) return;
@@ -462,6 +594,7 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     }
     if (!waiter.isCompleted) {
       _frameWatchdog.start(() {
+        _logFingerEvent('frame_watchdog');
         _cancelWrongCameraHintTimer();
         setState(() => _showFrameFailure = true);
       });
@@ -475,6 +608,25 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     await waiter.future;
   }
 
+  Future<void> _applyExperimentalExposure() async {
+    const lowerExposure = bool.fromEnvironment('ANDROID_LOWER_EXPOSURE');
+    final controller = _cameraController;
+    if (!lowerExposure ||
+        defaultTargetPlatform != TargetPlatform.android ||
+        controller == null) {
+      return;
+    }
+
+    try {
+      final applied = await controller
+          .setExposureOffset(-0.2)
+          .timeout(const Duration(seconds: 2));
+      debugPrint('recording_exposure requested_ev=-0.2 applied_ev=$applied');
+    } catch (error) {
+      debugPrint('recording_exposure could_not_apply=${error.runtimeType}');
+    }
+  }
+
   Future<void> _onStartPressed() async {
     if (_cameraController?.value.isInitialized != true) return;
     if (_isAwaitingFinger || _isRecording || _isProcessing) return;
@@ -483,13 +635,16 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     setState(() => _isAwaitingFinger = true);
 
     try {
-      await _runFingerWaitPhase();
+      // This test measures the video signal without torch-based finger gating.
+      if (!_testWithoutFlash) await _runFingerWaitPhase();
       if (!mounted || request != _startRequest) return;
 
       await _stopImageStreamIfNeeded();
       _cancelWrongCameraHintTimer();
       _cancelFingerWaitTimeoutTimer();
 
+      if (!mounted || request != _startRequest) return;
+      await _applyExperimentalExposure();
       if (!mounted || request != _startRequest) return;
       final timing = RecordingAudioDiagnostics(enabled: widget.countingBeeps);
       timing.log('ready_voice_requested');
@@ -527,9 +682,9 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     });
 
     try {
-      await _cameraController!.setFlashMode(FlashMode.torch);
+      await _cameraController!.setFlashMode(_measurementFlashMode);
     } catch (e) {
-      debugPrint('Could not enable flash: $e');
+      debugPrint('Could not set measurement flash mode: $e');
     }
 
     String? videoPath;
@@ -566,8 +721,11 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
               _cameraController?.value.isRecordingVideo != true) {
             throw StateError('Capture stopped before cue');
           }
+          final cueAsset = defaultTargetPlatform == TargetPlatform.android
+              ? 'counting_beep_android.wav'
+              : 'beep.wav';
           final onset = captureClock.elapsed;
-          final playback = _cuePlayer.play(AssetSource('beep.wav'));
+          final playback = _cuePlayer.play(AssetSource(cueAsset));
           timing.logCueRequest(onset);
           await playback;
           timing.log('play_command_returned');
@@ -824,18 +982,16 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
     }
     final caption = _isAwaitingFinger && _showFrameFailure
         ? l10n.cameraFrameFailure
-        : _showWrongCameraHint
-            ? RecordingFingerCopy.wrongCameraHint(l10n)
+        : _statusMessage.isNotEmpty
+            ? _statusMessage
             : _isAwaitingFinger
-                ? (_statusMessage.isNotEmpty
-                    ? _statusMessage
-                    : RecordingFingerCopy.waitingFingerHint(l10n))
-                : (_statusMessage.isNotEmpty ? _statusMessage : _idleCaption);
+                ? RecordingFingerCopy.waitingFingerHint(l10n)
+                : _idleCaption;
 
     return RecordingCaptureBody(
       caption: caption,
       previewController:
-          !_isRecording && _cameraController?.value.isInitialized == true
+          _isAwaitingFinger && _cameraController?.value.isInitialized == true
               ? _cameraController
               : null,
       guideImageHeight: _guideImageHeight,

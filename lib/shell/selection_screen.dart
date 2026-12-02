@@ -52,6 +52,7 @@ class _SelectionScreenState extends State<SelectionScreen>
     final store = ExperimentStore.instance;
     await store.loadCached();
     await _refreshPrepState(initial: true);
+    if (!mounted) return;
     final wasComplete = _status.isComplete;
     await store.bootstrap();
     if (!mounted) return;
@@ -71,7 +72,9 @@ class _SelectionScreenState extends State<SelectionScreen>
       if (!status.isComplete && !ResearchAdminMode.instance.isActive) {
         _showTrail = false;
       }
-      if (initial && status.isComplete) {
+      if ((initial && status.isComplete) ||
+          (progress?.needsAfterQuestionnaire == true &&
+              !ResearchAdminMode.instance.isActive)) {
         _showTrail = true;
         _riseController.value = 1;
       }

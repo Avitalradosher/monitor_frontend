@@ -38,6 +38,7 @@ class AppActionArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SafeArea(
         top: false,
+        bottom: safeBottom,
         child: Padding(
           padding: AppLayout.actionPadding,
           child: Center(

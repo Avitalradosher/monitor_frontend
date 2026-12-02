@@ -1,5 +1,6 @@
 import 'package:heart_feedback/prep/appreciation_questionnaire_screen.dart';
 import 'package:heart_feedback/game/trail_map.dart';
+import 'package:heart_feedback/game/score_reveal_screen.dart';
 import 'package:heart_feedback/shell/app_design.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -14,6 +15,7 @@ import 'package:heart_feedback/game/trail_unlock_store.dart';
 import 'package:heart_feedback/protocols/control_protocol_flow_screen.dart';
 import 'package:heart_feedback/protocols/protocol_flow_screen.dart';
 import 'package:heart_feedback/protocols/protocol_models.dart';
+import 'package:heart_feedback/protocols/protocol_round_footer.dart';
 import 'package:heart_feedback/shell/qa_skip.dart';
 
 export 'trail_map.dart' show TrailMap, TrailMapState;
@@ -159,8 +161,7 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
 
   /// 0 = inactive, 1..3 = coach bubble index.
   int _coachIndex = 0;
-  int? _tomorrowHintStep;
-  Timer? _tomorrowHintTimer;
+  Timer? _unlockCountdownTimer;
 
   final GlobalKey _step1Key = GlobalKey();
   final GlobalKey _step2Key = GlobalKey();
@@ -179,8 +180,6 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     super.didUpdateWidget(oldWidget);
     if ((oldWidget.researchAdminTrainingMode != null) != _isResearchAdmin) {
       _selectedStep = null;
-      _tomorrowHintTimer?.cancel();
-      _tomorrowHintStep = null;
     }
   }
 
@@ -194,7 +193,7 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
 
   @override
   void dispose() {
-    _tomorrowHintTimer?.cancel();
+    _unlockCountdownTimer?.cancel();
     ExperimentStore.instance.removeListener(_onStoreChanged);
     QaOverrides.instance.removeListener(_onStoreChanged);
     super.dispose();
@@ -258,23 +257,46 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     await TrailUnlockStore.instance.markStepCompleted(step);
     _completedAt = await TrailUnlockStore.instance.loadCompletedAt();
     if (mounted) setState(() {});
-    _maybeShowTomorrowHint(step);
   }
 
-  void _maybeShowTomorrowHint(int finishedStep) {
-    final next = finishedStep + 1;
-    if (next > 10) return;
-    if (_isUnlocked(next)) return;
-    _tomorrowHintTimer?.cancel();
-    setState(() => _tomorrowHintStep = next);
-    _tomorrowHintTimer = Timer(const Duration(milliseconds: 2800), () {
-      if (!mounted) return;
-      setState(() => _tomorrowHintStep = null);
-    });
+  String? _countdownLabel(int step, Set<int> lockedSteps) {
+    final remaining = lockedSteps.contains(step)
+        ? TrailUnlockStore.instance.remainingUntilUnlock(
+            step,
+            completedAt: _completedAt,
+          )
+        : null;
+    if (remaining == null) {
+      _unlockCountdownTimer?.cancel();
+      _unlockCountdownTimer = null;
+      return null;
+    }
+    _unlockCountdownTimer ??= Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => setState(() {}),
+    );
+    final seconds = (remaining.inMilliseconds / 1000).ceil();
+    String twoDigits(int value) => value.toString().padLeft(2, '0');
+    return '${twoDigits(seconds ~/ 3600)}:'
+        '${twoDigits(seconds ~/ 60 % 60)}:${twoDigits(seconds % 60)}';
+  }
+
+  Future<void> _replayScore(int step) async {
+    final score = _sessionScores[step];
+    if (_busy || _showCoach || score == null ||
+        trainingSessionForTrailStep(step) == null) return;
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (scoreContext) => ScoreRevealScreen(
+          roundScore: score,
+          showBackToMenu: true,
+          onBackToMenu: () => Navigator.of(scoreContext).pop(),
+        ),
+      ),
+    );
   }
 
   bool _isUnlocked(int step) {
-    if (step == 10 && _progress?.needsAfterQuestionnaire == true) return true;
     if (_isResearchAdmin) return step >= 1 && step <= _totalSteps;
     final completed = _progress?.completedTrailSteps ?? 0;
     return TrailUnlockStore.instance.isStepUnlocked(
@@ -324,27 +346,13 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
       }
 
       if (isPostTrailStep(step)) {
-        if (!progress.needsAfterQuestionnaire) {
-          final saved = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const AssessmentScreen(phase: 'post'),
-            ),
-          );
-          if (saved != true || !mounted) return;
-        }
-        if (_progress?.needsAfterQuestionnaire == true) {
-          final submitted = await Navigator.push<bool>(
-            context,
-            MaterialPageRoute(
-              builder: (_) =>
-                  const AppreciationQuestionnaireScreen(phase: 'after'),
-            ),
-          );
-          if (submitted != true || !mounted) return;
-        }
-        await _markStepDoneLocally(step);
-        await ExperimentStore.instance.refresh();
+        final saved = await Navigator.push<bool>(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const AssessmentScreen(phase: 'post'),
+          ),
+        );
+        if (saved == true && mounted) await _markStepDoneLocally(step);
         return;
       }
 
@@ -392,10 +400,7 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     final progress = _progress;
     if (progress == null || (progress.isCompleted && _selectedStep == null))
       return;
-    await _runTrailStep(_selectedStep ??
-        (progress.needsAfterQuestionnaire
-            ? 10
-            : progress.trailStep.clamp(1, 10)));
+    await _runTrailStep(_selectedStep ?? progress.trailStep.clamp(1, 10));
   }
 
   Future<void> _advanceCoach() async {
@@ -412,19 +417,12 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     final progress = _progress;
     if (progress == null) return;
     if (trailStep < 1 || trailStep > _totalSteps) return;
-    _tomorrowHintTimer?.cancel();
-    setState(() {
-      _selectedStep = trailStep;
-      _tomorrowHintStep = null;
-    });
+    setState(() => _selectedStep = trailStep);
   }
 
   String _footerLabel(AppLocalizations l10n, ExperimentProgress? progress) {
     if (progress == null || (progress.isCompleted && _selectedStep == null))
       return l10n.allDone;
-    if (progress.needsAfterQuestionnaire && (_selectedStep ?? 10) == 10) {
-      return l10n.researchQuestionnaireResumeAfter;
-    }
     return l10n.startSession;
   }
 
@@ -476,27 +474,31 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
     if (_loading) {
       return const Scaffold(
         backgroundColor: Colors.black,
-        body:
-            Center(child: CircularProgressIndicator(color: Color(0xFF5C9E3A))),
+        body: Center(
+          child: CircularProgressIndicator(color: Color(0xFF5C9E3A)),
+        ),
       );
     }
 
     final progress = _progress;
+    if (progress?.needsAfterQuestionnaire == true && !_isResearchAdmin) {
+      _unlockCountdownTimer?.cancel();
+      _unlockCountdownTimer = null;
+      return _FinalQuestionnaireHome(key: ValueKey(progress!.trialId));
+    }
     final completed = progress?.completedTrailSteps ?? 0;
     final bool isFinished =
         progress?.isCompleted == true && _selectedStep == null;
     final l10n = context.l10n;
-    final nextStep = _selectedStep ??
-        (isFinished
-            ? -1
-            : (progress?.needsAfterQuestionnaire == true
-                ? 10
-                : (completed + 1).clamp(1, 10)));
+    final nextStep =
+        _selectedStep ?? (isFinished ? -1 : (completed + 1).clamp(1, 10));
     final locked = <int>{};
     for (var s = 1; s <= 10; s++) {
       if (!_isUnlocked(s) && s > completed) locked.add(s);
     }
     final nextLocked = nextStep > 0 && locked.contains(nextStep);
+    final countdownStep = completed + 1;
+    final countdown = _countdownLabel(countdownStep, locked);
     final highlightTiming = _showCoach && _coachIndex == 3;
     final bottomBar = widget.bottomBarBuilder?.call(highlightTiming);
 
@@ -513,18 +515,13 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
                   bottom: false,
                   child: AbsorbPointer(
                     absorbing: _showCoach,
-                    child: _buildHeader(
-                      isFinished,
-                      completed,
-                      l10n,
-                      progress,
-                    ),
+                    child: _buildHeader(isFinished, completed, l10n, progress),
                   ),
                 ),
               ),
               if (progress?.needsAfterQuestionnaire == true)
                 TextButton(
-                  onPressed: _busy ? null : () => _runTrailStep(10),
+                  onPressed: _busy ? null : () => _openFinalQuestionnaire(context),
                   child: Text(l10n.researchQuestionnaireResumeAfter),
                 ),
               // Green map only — CTA sits beside the current trail node
@@ -536,54 +533,38 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
                     absorbing: _showCoach,
                     child: TrailMap(
                       currentSession: completed,
-                      activeStep: _selectedStep ??
-                          (progress?.needsAfterQuestionnaire == true
-                              ? 10
-                              : null),
+                      activeStep: _selectedStep,
                       totalSessions: _totalSteps,
                       sessionScores: _sessionScores,
                       experimentLabels: false,
                       lockedSteps: locked,
-                      highlightSteps: {
-                        if (_showCoach) ..._coachHighlightSteps(),
-                        if (_tomorrowHintStep != null) _tomorrowHintStep!,
-                      },
-                      nodeKeys: {
-                        1: _step1Key,
-                        2: _step2Key,
-                      },
-                      ctaStep: (!isFinished &&
-                              nextStep > 0 &&
-                              !nextLocked &&
-                              _tomorrowHintStep == null)
+                      highlightSteps: _showCoach ? _coachHighlightSteps() : {},
+                      onReplayScore: _replayScore,
+                      nodeKeys: {1: _step1Key, 2: _step2Key},
+                      ctaStep: (!isFinished && nextStep > 0 && !nextLocked)
                           ? nextStep
                           : null,
                       ctaLabel: progress == null
                           ? l10n.tryAgain
                           : _busy
-                              ? l10n.saving
-                              : _footerLabel(l10n, progress),
+                          ? l10n.saving
+                          : _footerLabel(l10n, progress),
                       ctaEnabled: !_busy && progress != null,
                       onCtaPressed: _onPrimaryPressed,
-                      tomorrowHintStep: _tomorrowHintStep,
-                      tomorrowHintText: _tomorrowHintStep != null
-                          ? l10n.trailOpensTomorrow
-                          : null,
+                      countdownStep: countdownStep,
+                      countdownLabel: countdown,
                       onSelectStep: _isResearchAdmin ? _selectTrailStep : null,
                       onQaEnterStep:
                           !_isResearchAdmin && qaTrailNavigationEnabled
-                              ? _selectTrailStep
-                              : null,
+                          ? _selectTrailStep
+                          : null,
                     ),
                   ),
                 ),
               ),
               // Black bottom chrome — menu only
               if (bottomBar != null)
-                AbsorbPointer(
-                  absorbing: _showCoach,
-                  child: bottomBar,
-                ),
+                AbsorbPointer(absorbing: _showCoach, child: bottomBar),
             ],
           ),
           if (_showCoach) _buildCoachOverlay(l10n),
@@ -708,6 +689,68 @@ class _ForestTrailHomeState extends State<ForestTrailHome> {
       return;
     }
     await _startNextStep();
+  }
+}
+
+Future<void> _openFinalQuestionnaire(BuildContext context) async {
+  await Navigator.of(context).push<bool>(
+    MaterialPageRoute(
+      builder: (_) => const AppreciationQuestionnaireScreen(phase: 'after'),
+    ),
+  );
+}
+
+class _FinalQuestionnaireHome extends StatefulWidget {
+  const _FinalQuestionnaireHome({super.key});
+
+  @override
+  State<_FinalQuestionnaireHome> createState() => _FinalQuestionnaireHomeState();
+}
+
+class _FinalQuestionnaireHomeState extends State<_FinalQuestionnaireHome> {
+  late Future<Map<String, dynamic>?> _draft =
+      ExperimentStore.instance.researchQuestionnaire('after');
+
+  Future<void> _open() async {
+    await _openFinalQuestionnaire(context);
+    if (!mounted) return;
+    final draft = ExperimentStore.instance.researchQuestionnaire('after');
+    setState(() {
+      _draft = draft;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Scaffold(
+      body: SafeArea(
+        child: FutureBuilder<Map<String, dynamic>?>(
+          future: _draft,
+          builder: (context, snapshot) {
+            final draft = snapshot.data;
+            final inProgress = (draft?['answers'] as Map?)?.isNotEmpty == true ||
+                ((draft?['section_index'] as int?) ?? 0) > 0;
+            return ProtocolCenteredScrollBody(
+              scrollAction: true,
+              action: ProtocolPrimaryButton(
+                label: inProgress
+                    ? l10n.researchQuestionnaireResumeAfter
+                    : l10n.researchQuestionnaireStartAfter,
+                onPressed: _open,
+              ),
+              child: Text(
+                inProgress
+                    ? l10n.researchQuestionnaireAfterInProgress
+                    : l10n.researchQuestionnaireAfterPending,
+                style: Theme.of(context).textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+            );
+          },
+        ),
+      ),
+    );
   }
 }
 

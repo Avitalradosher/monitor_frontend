@@ -167,21 +167,34 @@ class _CameraIdentifyScreenState extends State<CameraIdentifyScreen>
         return;
       }
 
+      final firstFrame = Completer<void>();
+      await controller.startImageStream((image) {
+        if (!firstFrame.isCompleted) firstFrame.complete();
+        _onCameraImage(image);
+      });
+      await firstFrame.future.timeout(
+        const Duration(seconds: 2),
+        onTimeout: () {},
+      );
+      if (!mounted || gen != _sessionGen) {
+        await controller.dispose();
+        return;
+      }
+
+      // CameraX can finish binding image analysis after startImageStream returns.
       try {
         await controller.setFlashMode(FlashMode.torch);
       } catch (e) {
         debugPrint('Identify torch: $e');
       }
-
-      _fingerDetector.resetAll();
-      _fingerDetector.begin();
-      _analyzeFrameCounter = 0;
-
-      await controller.startImageStream(_onCameraImage);
       if (!mounted || gen != _sessionGen) {
         await controller.dispose();
         return;
       }
+
+      _fingerDetector.resetAll();
+      _fingerDetector.begin();
+      _analyzeFrameCounter = 0;
       _cameraController = controller;
       _frameWatchdog.start(() => setState(() => _showFrameFailure = true));
       setState(() => _previewReady = true);

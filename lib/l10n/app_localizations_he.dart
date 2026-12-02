@@ -9,6 +9,18 @@ class AppLocalizationsHe extends AppLocalizations {
   AppLocalizationsHe([String locale = 'he']) : super(locale);
 
   @override
+  String get researchQuestionnaireAfterPending => 'נותר למלא שאלון סיום';
+
+  @override
+  String get researchQuestionnaireAfterInProgress => 'שאלון הסיום בתהליך';
+
+  @override
+  String get researchQuestionnaireStartAfter => 'התחילו את שאלון הסיום';
+
+  @override
+  String get researchQuestionnaireSaveAndExit => 'שמרו וצאו';
+
+  @override
   String researchQuestionnaireProgress(int current, int total) {
     return 'חלק $current מתוך $total';
   }
@@ -260,15 +272,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get preAssessmentIntro =>
-      'תקליטו את הדופק, תספרו את הפעימות שחשתם, ותדרגו את הביטחון שלכם.\n\nההקלטה הראשונה נמשכת 15 שניות. אחר כך תחזרו על אותם צעדים עוד כמה פעמים (האורך ישתנה ולא יוצג).\n\nלבסוף תשמעו זוגות של מקצבים ותבחרו איזה מהם מתאים לכם.';
+      'תקליטו את הדופק ותספרו את הפעימות בשלושה סבבים. לאחר מכן תבצעו שש התאמות קצב.';
 
   @override
   String get postAssessmentIntro =>
-      'אותה הערכה כמו בהתחלה: חמישה ניסיונות ספירת פעימות, ואז שישה בחירות מקצב.\n\nההקלטה הראשונה נמשכת 15 שניות; בשאר הזמן מוסתר.';
+      'כמו בהערכה המקדימה, תספרו את פעימות הלב בשלושה סבבים ולאחר מכן תבצעו שש התאמות קצב.';
 
   @override
   String get assessmentGateBody =>
-      'בהערכה זו יש 9 סבבים והיא נמשכת כ־5 דקות.\n\nשימו לב: אחרי שמתחילים אי אפשר לסגור את ההערכה — אחרת תצטרכו להתחיל מההתחלה.';
+      'ההערכה נמשכת כ־5 דקות וכוללת 3 סבבי ספירה ו־6 התאמות קצב.\n\nאם תצאו לפני הסיום, תצטרכו להתחיל את ההערכה מחדש.';
 
   @override
   String get assessmentStep1Body =>
@@ -287,17 +299,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String assessmentStartStep(int current, int total) {
-    return 'התחילו שלב $current/$total';
+    return 'התחילו חלק $current מתוך $total';
   }
 
   @override
   String assessmentGoodJobStartStep(int current, int total) {
-    return 'כל הכבוד, התחילו שלב $current/$total.';
+    return 'כל הכבוד! התחילו חלק $current מתוך $total.';
   }
 
   @override
   String assessmentStepProgress(int current, int total) {
-    return 'שלב $current/$total';
+    return 'חלק $current מתוך $total';
   }
 
   @override
@@ -312,31 +324,31 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get assessmentPreFinishBody =>
-      'סיימתם את השלב הראשון והארוך ביותר במסע שלכם.\n\nהשלבים הבאים יהיו קצרים בהרבה. צריך להשלים 9 תוך שבועיים, עם לפחות יום אחד בין כל שלב.';
+      'סיימתם את ההערכה המקדימה. כל תרגול נמשך כ־2 דקות, והערכת הסיום נמשכת כ־5 דקות.\n\nהשלב הבא נפתח 24 שעות אחרי סיום השלב הנוכחי.';
 
   @override
   String get assessmentPostFinishBody =>
-      'סיימתם את המסע.\n\nתודה שתרמתם למחקר שלנו — הוא משרת מטרה חשובה.';
+      'הערכת סיום הושלמה.\n\nתודה רבה על השתתפותכם במחקר ❤️\n\nנותר עוד למלא שאלון סיום';
+
+  @override
+  String get assessmentPostFinishAction => 'מעבר למילוי השאלון';
 
   @override
   String get nextAction => 'הבא';
 
   @override
   String practiceStageHeader(String ordinal, int number) {
-    String _temp0 = intl.Intl.selectLogic(
-      ordinal,
-      {
-        'first': 'שלב 2 — תרגול ראשון',
-        'second': 'שלב 3 — תרגול שני',
-        'third': 'שלב 4 — תרגול שלישי',
-        'fourth': 'שלב 5 — תרגול רביעי',
-        'fifth': 'שלב 6 — תרגול חמישי',
-        'sixth': 'שלב 7 — תרגול שישי',
-        'seventh': 'שלב 8 — תרגול שביעי',
-        'eighth': 'שלב 9 — תרגול שמיני',
-        'other': 'תרגול $number',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(ordinal, {
+      'first': 'שלב 2 — תרגול ראשון',
+      'second': 'שלב 3 — תרגול שני',
+      'third': 'שלב 4 — תרגול שלישי',
+      'fourth': 'שלב 5 — תרגול רביעי',
+      'fifth': 'שלב 6 — תרגול חמישי',
+      'sixth': 'שלב 7 — תרגול שישי',
+      'seventh': 'שלב 8 — תרגול שביעי',
+      'eighth': 'שלב 9 — תרגול שמיני',
+      'other': 'תרגול $number',
+    });
     return '$_temp0';
   }
 
@@ -509,17 +521,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get coverRearLensHint =>
-      'כסו את המצלמה עד שהאצבע ממלאת את התצוגה. הישארו בלי לזוז והקשיבו להנחיה הקולית.';
+      'כסו את העדשה במלואה עד שהאצבע ממלאת את התצוגה. הישארו בלי לזוז והקשיבו להנחיה הקולית.';
 
   @override
   String get noChangeTryNextCamera =>
-      'אין שינוי? נסו עדשה אחרת, או לחצו על נסו מצלמה הבאה.';
+      'התצוגה לא השתנתה? נסו עדשה אחרת או לחצו על ״נסו את המצלמה הבאה״.';
 
   @override
   String get holdStillOnLens => 'החזיקו יציב על העדשה…';
 
   @override
-  String get tryNextCamera => 'נסו מצלמה הבאה';
+  String get tryNextCamera => 'נסו את המצלמה הבאה';
 
   @override
   String get thisIsYourPulseCamera => 'זו מצלמת הדופק שלכם';
@@ -552,15 +564,13 @@ class AppLocalizationsHe extends AppLocalizations {
   String get instructionCaption2 => 'לחצו על התחלה, ואז הפכו את הטלפון.';
 
   @override
-  String get instructionCaption3a =>
-      'הניחו את היד על הטלפון וכסו את העדשה התחתונה באצבע.';
+  String get instructionCaption3a => 'כסו את כל העדשה שזיהיתם עם כרית האצבע.';
 
   @override
-  String get instructionCaption3b =>
-      'הקשיבו להנחיה הקולית והשאירו את האצבע יציבה.';
+  String get instructionCaption3b => 'החזיקו בעדינות ובלי לזוז.';
 
   @override
-  String get instructionCaption4a => 'הרימו את האצבע רק לאחר ההנחיה הקולית.';
+  String get instructionCaption4a => 'הרימו את האצבע רק כשהקול אומר שאפשר.';
 
   @override
   String get instructionCaption4b => 'הפכו את הטלפון חזרה והמשיכו בהוראות.';
@@ -592,7 +602,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get practiceRetryHint =>
-      'נסו שוב. שמרו על יד יציבה, אצבע על המצלמה, ואל תזוזו במהלך ההקלטה.';
+      'נסו שוב. כסו את העדשה במלואה והחזיקו את היד יציבה.';
 
   @override
   String get tutorialComplete => 'המדריך הושלם!';
@@ -654,7 +664,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get pressStartThenFlip =>
-      'כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה באצבע.\n\nעקבו אחר ההנחיות הקוליות.';
+      'כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה במלואה עם האצבע.\n\nעקבו אחר ההנחיות הקוליות.';
 
   @override
   String get flashOnPreparing => 'פלאש דולק — מתכוננים…';
@@ -663,7 +673,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get liftFingerMoment => 'הרימו את האצבע לרגע…';
 
   @override
-  String get coverLensHoldStill => 'כסו את העדשה והחזיקו יציב.';
+  String get coverLensHoldStill => 'כסו את העדשה במלואה והחזיקו יציב.';
 
   @override
   String get holdStill => 'החזיקו יציב…';
@@ -677,18 +687,18 @@ class AppLocalizationsHe extends AppLocalizations {
       'האצבע לא זוהתה. התאימו את המיקום או לחצו על ביטול.';
 
   @override
-  String get wrongCameraHint => 'מצלמה שגויה. נסו שוב עם מצלמה אחרת.';
+  String get wrongCameraHint => 'ודאו שהאצבע מכסה במלואה את העדשה הנכונה.';
 
   @override
   String get preferredCameraPlacementHint =>
-      'כסו את אותה עדשה אחורית שזיהיתם והחזיקו יציב.';
+      'כסו במלואה את אותה עדשה אחורית שזיהיתם והחזיקו יציב.';
 
   @override
   String get readingError => 'שגיאת קריאה';
 
   @override
   String get badReadingDialogBody =>
-      'נסו שוב. ודאו שהיד יציבה, האצבע מכסה את המצלמה, ואתם לא זזים במהלך ההקלטה.';
+      'נסו שוב. כסו את העדשה במלואה עם האצבע והחזיקו את היד יציבה בזמן ההקלטה.';
 
   @override
   String get piloteRecording => 'הקלטת פיילוט';
@@ -1003,7 +1013,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get prepCardQuestionnaireTitle => 'שאלון';
 
   @override
-  String get prepCardQuestionnaireSubtitle => 'יתווסף בהמשך';
+  String get prepCardQuestionnaireSubtitle => 'מילוי שאלוני הפתיחה של המחקר';
 
   @override
   String get prepCardCameraTitle => 'הכנה לשימוש במצלמה';
@@ -1027,9 +1037,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get prepStartLockedHint => 'זמין לאחר השלמת ההכנה';
 
   @override
-  String get questionnaireComingSoon => 'יתווסף בהמשך';
-
-  @override
   String get approveAction => 'אישור';
 
   @override
@@ -1037,7 +1044,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get cameraFindBody =>
-      'בכל פעם כסו מצלמה אחרת (מצלמות אחוריות) עם האצבע עד שתראו שהאצבע מכסה את התצוגה.';
+      'כסו בכל פעם עדשה אחורית אחרת, עד שהאצבע תמלא את התצוגה.';
 
   @override
   String get cameraRememberTitle => 'זכרו: זו המצלמה לתרגול';
@@ -1071,7 +1078,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get protocolRecordingReadyCaption =>
-      'כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה באצבע.\n\nעקבו אחר ההנחיות הקוליות.';
+      'כשתהיו מוכנים, לחצו על התחלה, הפכו את הטלפון וכסו את העדשה במלואה עם האצבע.\n\nעקבו אחר ההנחיות הקוליות.';
 
   @override
   String get firstName => 'שם פרטי';
@@ -1126,15 +1133,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get appreciationQ3 => 'הערה קצרה על איך אתם מרגישים היום (רשות)';
 
   @override
-  String get timingTitle => 'לוח תרגולים';
+  String get timingTitle => 'תזכורות למסלול';
 
   @override
   String get timingIntro =>
       'צריך להשלים 10 שלבים תוך שבועיים. השלב הראשון והאחרון אורכים כ־5 דקות כל אחד; האחרים כ־2 דקות כל אחד.';
 
   @override
-  String get timingNotificationsHint =>
-      'אפשר להשתמש במערכת ההתראות שלנו כדי לקבוע תזכורות לתרגולים.';
+  String get timingNotificationsHint => 'אפשר לקבוע תזכורות לתרגולים ולהערכות.';
 
   @override
   String get timingScrollToReminders => 'תזכורות רשות — גללו למטה';
@@ -1155,20 +1161,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get timingIsraelNote => 'כל הזמנים לפי שעון ישראל (Asia/Jerusalem).';
 
   @override
-  String timingSessionLabel(int number) {
-    return 'תרגול $number';
+  String timingStepDuration(int minutes) {
+    return 'כ־$minutes דקות';
   }
-
-  @override
-  String get timingSessionKindPre => 'הערכה מקדימה (~5 דק׳)';
-
-  @override
-  String timingSessionKindTraining(int number) {
-    return 'אימון $number (~2 דק׳)';
-  }
-
-  @override
-  String get timingSessionKindPost => 'הערכת סיום (~5 דק׳)';
 
   @override
   String get timingPickDate => 'תאריך';
@@ -1191,10 +1186,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'ההרשאה להתראות נדחתה. הלוח נשמר, אבל תזכורות לא יופיעו.';
 
   @override
-  String get timingNotifTitle => 'תזכורת לתרגול דופק';
-
-  @override
-  String timingNotifBody(int number, int minutes) {
-    return 'תרגול $number מתוכנן עכשיו (~$minutes דק׳).';
+  String timingNotifBody(int minutes) {
+    return 'הגיע הזמן לשלב שתזמנתם. משך משוער: $minutes דקות.';
   }
 }

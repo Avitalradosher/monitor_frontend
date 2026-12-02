@@ -10,6 +10,7 @@ import 'package:heart_feedback/shell/app_design.dart';
 import 'package:heart_feedback/shell/app_navigation.dart';
 import 'package:heart_feedback/shell/language_onboarding_screen.dart';
 import 'package:heart_feedback/protocols/protocol_intro_screen.dart';
+import 'package:heart_feedback/protocols/protocol_guessing_screen.dart';
 import 'package:heart_feedback/protocols/protocol_summary_screen.dart';
 import 'package:heart_feedback/protocols/protocol_models.dart';
 import 'package:heart_feedback/calibration/pulse_guide_step_image.dart';
@@ -155,6 +156,57 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('counting requires a confidence choice on a short screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    (int, double)? result;
+    await tester.pumpWidget(host(
+      Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () async {
+              result = await Navigator.of(context).push<(int, double)>(
+                MaterialPageRoute(
+                  builder: (_) => const ProtocolGuessingScreen(roundIndex: 0),
+                ),
+              );
+            },
+            child: const Text('Open count'),
+          ),
+        ),
+      ),
+      scale: 1.5,
+    ));
+    await tester.tap(find.text('Open count'));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 220);
+    await tester.pumpAndSettle();
+
+    final field = find.byType(TextField);
+    final confidence = find.byType(Slider);
+    final next = find.widgetWithText(ElevatedButton, 'Continue');
+    await tester.enterText(field, '28');
+    await tester.pump();
+    expect(tester.widget<ElevatedButton>(next).onPressed, isNull);
+
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    tester.view.viewInsets = const FakeViewPadding();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(confidence);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(confidence).bottom, lessThan(tester.getRect(next).top));
+    await tester.tap(confidence);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(next);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(result, (28, 50.0));
+    expect(tester.takeException(), isNull);
+  });
+
   for (final language in ['en', 'he']) {
     testWidgets('$language enlarged text stays usable on a narrow phone',
         (tester) async {
@@ -185,7 +237,10 @@ void main() {
             reason: page.runtimeType.toString());
         final actions = find.byType(ElevatedButton);
         if (actions.evaluate().isNotEmpty) {
+          await tester.ensureVisible(actions.last);
+          await tester.pumpAndSettle();
           final box = tester.getRect(actions.last);
+          expect(actions.last.hitTestable(), findsOneWidget);
           expect(box.bottom, lessThanOrEqualTo(640));
           expect(box.height, greaterThanOrEqualTo(56));
         }

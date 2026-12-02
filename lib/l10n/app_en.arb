@@ -1,4 +1,8 @@
 {
+  "researchQuestionnaireAfterPending": "Final questionnaire still to complete",
+  "researchQuestionnaireAfterInProgress": "Final questionnaire in progress",
+  "researchQuestionnaireStartAfter": "Start the final questionnaire",
+  "researchQuestionnaireSaveAndExit": "Save and exit",
   "researchQuestionnaireProgress": "Part {current} of {total}",
   "researchQuestionnaireResumeAfter": "Continue to the final questionnaires",
   "researchQuestionnaireSubmit": "Submit questionnaires",
@@ -110,28 +114,28 @@
       "score": { "type": "int" }
     }
   },
-  "preAssessmentIntro": "You will record your pulse, count the beats you felt, and rate your confidence.\n\nThe first recording lasts 15 seconds. After that you will repeat the same steps a few more times (the length will vary and will not be shown).\n\nThen you will hear pairs of rhythms and choose which one matches yours.",
-  "postAssessmentIntro": "Same evaluation as at the start: five pulse-count trials, then six rhythm choices.\n\nThe first recording lasts 15 seconds; the rest vary and hide the timer.",
-  "assessmentGateBody": "This session has 9 rounds and lasts around 5 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.",
+  "preAssessmentIntro": "You’ll record your pulse and count your heartbeats in three rounds. Then you’ll complete six rhythm-matching tasks.",
+  "postAssessmentIntro": "As in the initial assessment, you’ll count your heartbeats in three rounds and then complete six rhythm-matching tasks.",
+  "assessmentGateBody": "This assessment takes about 5 minutes and includes 3 heartbeat-counting rounds and 6 rhythm-matching tasks.\n\nIf you leave before finishing, you’ll need to restart the assessment.",
   "assessmentStep1Body": "Record your pulse as you learned.\n\nCount your heartbeats while recording, without touching your chest or pulse.\n\nStart counting at the first beep and stop at the second.",
   "assessmentAfterStep1Body": "Repeat for two more rounds of different lengths. Count between the beeps. Keep still until you are told to lift your finger.",
   "assessmentHalfwayMatchBody": "Next: six rhythm matches. Feel your heartbeat during each measurement—no counting or beeps. Wait for the voice, then match the rhythm.",
   "assessmentGoodJob": "Good job",
-  "assessmentStartStep": "Start step {current}/{total}",
+  "assessmentStartStep": "Start part {current} of {total}",
   "@assessmentStartStep": {
     "placeholders": {
       "current": { "type": "int" },
       "total": { "type": "int" }
     }
   },
-  "assessmentGoodJobStartStep": "Good job, start step {current}/{total}.",
+  "assessmentGoodJobStartStep": "Good job! Start part {current} of {total}.",
   "@assessmentGoodJobStartStep": {
     "placeholders": {
       "current": { "type": "int" },
       "total": { "type": "int" }
     }
   },
-  "assessmentStepProgress": "Step {current}/{total}",
+  "assessmentStepProgress": "Part {current} of {total}",
   "@assessmentStepProgress": {
     "placeholders": {
       "current": { "type": "int" },
@@ -141,8 +145,9 @@
   "assessmentAbandonTitle": "Leave assessment?",
   "assessmentAbandonBody": "If you leave now you will have to start this assessment from the beginning.",
   "assessmentAbandonConfirm": "Leave",
-  "assessmentPreFinishBody": "You have finished the first and longest step in your journey.\n\nNext steps will be much shorter. You need to finish 9 in two weeks, with at least one day gap between each step.",
-  "assessmentPostFinishBody": "You have finished your journey.\n\nWe thank you for contributing to our study — it serves a great purpose.",
+  "assessmentPreFinishBody": "You’ve finished the initial assessment. Each practice takes about 2 minutes, and the final assessment takes about 5 minutes.\n\nThe next step opens 24 hours after you finish the current one.",
+  "assessmentPostFinishBody": "Final assessment complete.\n\nThank you for taking part in the study ❤️\n\nThe final questionnaire is still to be completed.",
+  "assessmentPostFinishAction": "Go to the final questionnaire",
   "nextAction": "Next",
   "practiceStageHeader": "{ordinal, select, first{Step 2 — First practice} second{Step 3 — Second practice} third{Step 4 — Third practice} fourth{Step 5 — Fourth practice} fifth{Step 6 — Fifth practice} sixth{Step 7 — Sixth practice} seventh{Step 8 — Seventh practice} eighth{Step 9 — Eighth practice} other{Practice {number}}}",
   "@practiceStageHeader": {
@@ -240,7 +245,7 @@
   "qualityPracticeStepSubtitle": "Get 3 good readings in a row.",
   "findYourCamera": "Find your camera",
   "findYourPulseCamera": "Find your pulse camera",
-  "coverRearLensHint": "Cover the camera until your finger fills the preview. Keep still and follow the voice.",
+  "coverRearLensHint": "Cover the entire lens so your finger fills the preview. Keep still and follow the voice.",
   "noChangeTryNextCamera": "No change? Try another lens, or tap Try next camera.",
   "holdStillOnLens": "Hold still on the lens…",
   "tryNextCamera": "Try next camera",
@@ -253,8 +258,8 @@
   "somethingWentWrong": "Something went wrong.",
   "instructionCaption1": "Find a comfortable, quiet place with Wi‑Fi.",
   "instructionCaption2": "Press Start, then flip the phone over.",
-  "instructionCaption3a": "Rest your hand on the phone and cover the bottom lens with your finger.",
-  "instructionCaption3b": "Listen to the voice and keep your finger still.",
+  "instructionCaption3a": "Cover the entire lens you identified with the pad of your finger.",
+  "instructionCaption3b": "Hold your finger gently and keep still.",
   "instructionCaption4a": "Lift your finger only when the voice tells you to.",
   "instructionCaption4b": "Flip the phone back and continue with instructions.",
   "readyForQualityPractice": "Practice recording your pulse correctly.",
@@ -265,7 +270,7 @@
   "tutorialCompleteTitle": "Tutorial Complete",
   "get3GoodReadings": "Get 3 good readings in a row.",
   "startPractice": "Start Practice",
-  "practiceRetryHint": "Try again. Keep your hand stable, finger on the camera, and don't move during recording.",
+  "practiceRetryHint": "Try again. Cover the entire lens and keep your hand steady.",
   "tutorialComplete": "Tutorial complete!",
   "successful": "SUCCESSFUL",
   "notSuccessful": "NOT SUCCESSFUL",
@@ -357,17 +362,17 @@
       }
     }
   },
-  "pressStartThenFlip": "Press Start when you are ready, then flip the phone and cover the lens with your finger.\n\nFollow the voice instructions.",
+  "pressStartThenFlip": "Press Start when you are ready, then flip the phone and cover the entire lens with your finger.\n\nFollow the voice instructions.",
   "flashOnPreparing": "Flash on — preparing…",
   "liftFingerMoment": "Lift your finger for a moment…",
-  "coverLensHoldStill": "Cover the lens and hold still.",
+  "coverLensHoldStill": "Cover the entire lens and hold still.",
   "holdStill": "Hold still…",
   "cameraFrameFailure": "There’s a problem processing the camera image. Close this screen and open it again.",
   "fingerNotDetected": "Finger not detected. Adjust placement or tap Cancel.",
-  "wrongCameraHint": "Wrong camera. Try again with another camera.",
-  "preferredCameraPlacementHint": "Cover the same rear lens you identified and hold still.",
+  "wrongCameraHint": "Make sure your finger fully covers the correct lens.",
+  "preferredCameraPlacementHint": "Cover the entire rear lens you identified and hold still.",
   "readingError": "Reading error",
-  "badReadingDialogBody": "Try again. Make sure your hand is resting stable, your finger is covering the camera, and you are not moving during recording.",
+  "badReadingDialogBody": "Try again. Cover the entire lens with your finger and keep your hand steady while recording.",
   "piloteRecording": "Pilote recording",
   "qualityTestTitle": "Quality Test",
   "practiceReading": "Practice Reading",
@@ -571,7 +576,7 @@
   "prepCardProfileTitle": "Fill personal details",
   "prepCardProfileSubtitle": "Name and phone",
   "prepCardQuestionnaireTitle": "Questionnaire",
-  "prepCardQuestionnaireSubtitle": "Will be added later",
+  "prepCardQuestionnaireSubtitle": "Complete the opening research questionnaires",
   "prepCardCameraTitle": "Prepare the camera",
   "prepCardCameraSubtitle": "Short setup",
   "prepCardQualityTitle": "How to use the camera to read your pulse?",
@@ -579,10 +584,9 @@
   "prepCardCompleted": "Completed",
   "prepStartTraining": "Start training",
   "prepStartLockedHint": "Available after preparation is complete",
-  "questionnaireComingSoon": "Will be added later",
   "approveAction": "Approve",
   "cameraFindTitle": "Find the camera you will be using during the practice",
-  "cameraFindBody": "Cover each rear camera in turn with your finger until your finger fills the preview.",
+  "cameraFindBody": "Cover one rear lens at a time until your finger fills the preview.",
   "cameraRememberTitle": "Remember this is the camera for the practice",
   "cameraRememberHint": "If you forget later you can find this section in the bottom menu of the app.",
   "pulseGuideComicsTitle": "Your pulse reading steps",
@@ -597,7 +601,7 @@
       "minutes": { "type": "int" }
     }
   },
-  "protocolRecordingReadyCaption": "Press Start when you are ready, then flip the phone and cover the lens with your finger.\n\nFollow the voice instructions.",
+  "protocolRecordingReadyCaption": "Press Start when you are ready, then flip the phone and cover the entire lens with your finger.\n\nFollow the voice instructions.",
   "firstName": "First name",
   "lastName": "Last name",
   "phoneNumber": "Phone number",
@@ -614,40 +618,30 @@
   "appreciationQ1": "How motivated do you feel to notice your heartbeat? (1–5)",
   "appreciationQ2": "How confident are you that you can feel your pulse? (1–5)",
   "appreciationQ3": "Any brief note about how you feel today (optional)",
-  "timingTitle": "Session schedule",
+  "timingTitle": "Trail reminders",
   "timingIntro": "You need to finish 10 trail steps in 2 weeks. The first and last steps are approximately 5 minutes each; the others are approximately 2 minutes each.",
-  "timingNotificationsHint": "You may use our notifications system to schedule reminders for your sessions.",
+  "timingNotificationsHint": "You can set reminders for practices and assessments.",
   "timingScrollToReminders": "Optional reminders — scroll down",
   "timingRemindersSection": "Reminder times",
   "timingEnableReminders": "Enable reminders & finish",
   "timingFinish": "Finish",
   "timingFinishedNoNotifs": "Preparation finished. Reminders are off.",
   "timingIsraelNote": "All times are in Israel time (Asia/Jerusalem).",
-  "timingSessionLabel": "Session {number}",
-  "@timingSessionLabel": {
+  "timingStepDuration": "About {minutes} minutes",
+  "@timingStepDuration": {
     "placeholders": {
-      "number": { "type": "int" }
+      "minutes": { "type": "int" }
     }
   },
-  "timingSessionKindPre": "PRE assessment (~5 min)",
-  "timingSessionKindTraining": "Training {number} (~2 min)",
-  "@timingSessionKindTraining": {
-    "placeholders": {
-      "number": { "type": "int" }
-    }
-  },
-  "timingSessionKindPost": "POST assessment (~5 min)",
   "timingPickDate": "Date",
   "timingPickTime": "Time",
   "timingSave": "Save schedule & reminders",
   "timingSaved": "Schedule saved.",
   "timingSaveFailed": "Could not sync schedule to the server. Reminders may still be set on this device.",
   "timingNotifPermissionDenied": "Notifications were denied. Schedule is saved, but reminders will not appear.",
-  "timingNotifTitle": "Heart practice reminder",
-  "timingNotifBody": "Session {number} is scheduled now (~{minutes} min).",
+  "timingNotifBody": "It’s time for your scheduled step. Allow about {minutes} minutes.",
   "@timingNotifBody": {
     "placeholders": {
-      "number": { "type": "int" },
       "minutes": { "type": "int" }
     }
   }

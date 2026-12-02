@@ -145,41 +145,60 @@ void main() {
             }));
   });
 
-  testWidgets('pending final questionnaires reopen without another assessment',
+  testWidgets('final questionnaire is separate and saves partial progress on exit',
       (tester) async {
     final pending = progress(pending: true);
     SharedPreferences.setMockInitialValues({
       'experiment_progress_v1': jsonEncode(pending),
       'trail_coach_done_v1': true,
     });
+    var draft = response(0, {}, false);
     await http.runWithClient(() async {
       await tester.pumpWidget(host(const ForestTrailHome()));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      final map = tester.widget<TrailMap>(find.byType(TrailMap));
-      expect(map.ctaStep, 10);
-      expect(map.ctaLabel, 'Continue to the final questionnaires');
-      await tester.tap(find.widgetWithText(
-          TextButton, 'Continue to the final questionnaires'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
+      expect(find.byType(TrailMap), findsNothing);
+      expect(find.text('Final questionnaire still to complete'), findsOneWidget);
+      await tester.tap(find.text('Start the final questionnaire'));
+      await tester.pumpAndSettle();
       expect(find.byType(AssessmentScreen), findsNothing);
-      expect(find.byType(AppreciationQuestionnaireScreen), findsOneWidget);
-      expect(find.text('Part 1 of 2'), findsOneWidget,
-          reason: tester
-              .widgetList<Text>(find.byType(Text))
-              .map((t) => t.data)
-              .join(' | '));
+      expect(find.text('Part 1 of 2'), findsOneWidget);
+      await tester.tap(find.widgetWithText(ChoiceChip, '0'));
+      await tester.pump();
+      await tester.tap(find.text('Save and exit'));
+      await tester.pumpAndSettle();
+      expect(draft['answers'], {'test1': 0});
+      expect(find.text('Final questionnaire in progress'), findsOneWidget);
+      expect(draft['section_index'], 0);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(host(const ForestTrailHome()));
+      await tester.pumpAndSettle();
+      expect(find.byType(TrailMap), findsNothing);
+      expect(find.text('Final questionnaire in progress'), findsOneWidget);
+      await tester.tap(find.text('Continue to the final questionnaires'));
+      await tester.pumpAndSettle();
+      expect(find.text('Part 1 of 2'), findsOneWidget);
+      expect(tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, '0'))
+          .selected, isTrue);
+      expect(find.byType(AssessmentScreen), findsNothing);
       await tester.pumpWidget(const SizedBox());
     },
         () => MockClient((request) async {
               if (request.url.path == '/data/research-questionnaires') {
-                expect(request.url.queryParameters['phase'], 'after');
-                return http.Response(jsonEncode(response(0, {}, false)), 200,
-                    headers: {
-                      'content-type': 'application/json; charset=utf-8'
-                    });
+                if (request.method == 'PUT') {
+                  final body = jsonDecode(request.body) as Map<String, dynamic>;
+                  expect(body['phase'], 'after');
+                  expect(body['submit'], isFalse);
+                  draft = response(
+                    body['section_index'] as int,
+                    body['answers'] as Map<String, dynamic>,
+                    false,
+                  );
+                } else {
+                  expect(request.url.queryParameters['phase'], 'after');
+                }
+                return http.Response(jsonEncode(draft), 200,
+                    headers: {'content-type': 'application/json; charset=utf-8'});
               }
               return http.Response(jsonEncode(pending), 200);
             }));

@@ -9,6 +9,20 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get researchQuestionnaireAfterPending =>
+      'Final questionnaire still to complete';
+
+  @override
+  String get researchQuestionnaireAfterInProgress =>
+      'Final questionnaire in progress';
+
+  @override
+  String get researchQuestionnaireStartAfter => 'Start the final questionnaire';
+
+  @override
+  String get researchQuestionnaireSaveAndExit => 'Save and exit';
+
+  @override
   String researchQuestionnaireProgress(int current, int total) {
     return 'Part $current of $total';
   }
@@ -265,15 +279,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preAssessmentIntro =>
-      'You will record your pulse, count the beats you felt, and rate your confidence.\n\nThe first recording lasts 15 seconds. After that you will repeat the same steps a few more times (the length will vary and will not be shown).\n\nThen you will hear pairs of rhythms and choose which one matches yours.';
+      'You’ll record your pulse and count your heartbeats in three rounds. Then you’ll complete six rhythm-matching tasks.';
 
   @override
   String get postAssessmentIntro =>
-      'Same evaluation as at the start: five pulse-count trials, then six rhythm choices.\n\nThe first recording lasts 15 seconds; the rest vary and hide the timer.';
+      'As in the initial assessment, you’ll count your heartbeats in three rounds and then complete six rhythm-matching tasks.';
 
   @override
   String get assessmentGateBody =>
-      'This session has 9 rounds and lasts around 5 minutes.\n\nNotice: once you start the session you cannot close it, or you will have to start from the beginning.';
+      'This assessment takes about 5 minutes and includes 3 heartbeat-counting rounds and 6 rhythm-matching tasks.\n\nIf you leave before finishing, you’ll need to restart the assessment.';
 
   @override
   String get assessmentStep1Body =>
@@ -292,17 +306,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String assessmentStartStep(int current, int total) {
-    return 'Start step $current/$total';
+    return 'Start part $current of $total';
   }
 
   @override
   String assessmentGoodJobStartStep(int current, int total) {
-    return 'Good job, start step $current/$total.';
+    return 'Good job! Start part $current of $total.';
   }
 
   @override
   String assessmentStepProgress(int current, int total) {
-    return 'Step $current/$total';
+    return 'Part $current of $total';
   }
 
   @override
@@ -317,31 +331,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get assessmentPreFinishBody =>
-      'You have finished the first and longest step in your journey.\n\nNext steps will be much shorter. You need to finish 9 in two weeks, with at least one day gap between each step.';
+      'You’ve finished the initial assessment. Each practice takes about 2 minutes, and the final assessment takes about 5 minutes.\n\nThe next step opens 24 hours after you finish the current one.';
 
   @override
   String get assessmentPostFinishBody =>
-      'You have finished your journey.\n\nWe thank you for contributing to our study — it serves a great purpose.';
+      'Final assessment complete.\n\nThank you for taking part in the study ❤️\n\nThe final questionnaire is still to be completed.';
+
+  @override
+  String get assessmentPostFinishAction => 'Go to the final questionnaire';
 
   @override
   String get nextAction => 'Next';
 
   @override
   String practiceStageHeader(String ordinal, int number) {
-    String _temp0 = intl.Intl.selectLogic(
-      ordinal,
-      {
-        'first': 'Step 2 — First practice',
-        'second': 'Step 3 — Second practice',
-        'third': 'Step 4 — Third practice',
-        'fourth': 'Step 5 — Fourth practice',
-        'fifth': 'Step 6 — Fifth practice',
-        'sixth': 'Step 7 — Sixth practice',
-        'seventh': 'Step 8 — Seventh practice',
-        'eighth': 'Step 9 — Eighth practice',
-        'other': 'Practice $number',
-      },
-    );
+    String _temp0 = intl.Intl.selectLogic(ordinal, {
+      'first': 'Step 2 — First practice',
+      'second': 'Step 3 — Second practice',
+      'third': 'Step 4 — Third practice',
+      'fourth': 'Step 5 — Fourth practice',
+      'fifth': 'Step 6 — Fifth practice',
+      'sixth': 'Step 7 — Sixth practice',
+      'seventh': 'Step 8 — Seventh practice',
+      'eighth': 'Step 9 — Eighth practice',
+      'other': 'Practice $number',
+    });
     return '$_temp0';
   }
 
@@ -515,7 +529,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get coverRearLensHint =>
-      'Cover the camera until your finger fills the preview. Keep still and follow the voice.';
+      'Cover the entire lens so your finger fills the preview. Keep still and follow the voice.';
 
   @override
   String get noChangeTryNextCamera =>
@@ -560,11 +574,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get instructionCaption3a =>
-      'Rest your hand on the phone and cover the bottom lens with your finger.';
+      'Cover the entire lens you identified with the pad of your finger.';
 
   @override
-  String get instructionCaption3b =>
-      'Listen to the voice and keep your finger still.';
+  String get instructionCaption3b => 'Hold your finger gently and keep still.';
 
   @override
   String get instructionCaption4a =>
@@ -602,7 +615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceRetryHint =>
-      'Try again. Keep your hand stable, finger on the camera, and don\'t move during recording.';
+      'Try again. Cover the entire lens and keep your hand steady.';
 
   @override
   String get tutorialComplete => 'Tutorial complete!';
@@ -664,7 +677,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pressStartThenFlip =>
-      'Press Start when you are ready, then flip the phone and cover the lens with your finger.\n\nFollow the voice instructions.';
+      'Press Start when you are ready, then flip the phone and cover the entire lens with your finger.\n\nFollow the voice instructions.';
 
   @override
   String get flashOnPreparing => 'Flash on — preparing…';
@@ -673,7 +686,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get liftFingerMoment => 'Lift your finger for a moment…';
 
   @override
-  String get coverLensHoldStill => 'Cover the lens and hold still.';
+  String get coverLensHoldStill => 'Cover the entire lens and hold still.';
 
   @override
   String get holdStill => 'Hold still…';
@@ -687,18 +700,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'Finger not detected. Adjust placement or tap Cancel.';
 
   @override
-  String get wrongCameraHint => 'Wrong camera. Try again with another camera.';
+  String get wrongCameraHint =>
+      'Make sure your finger fully covers the correct lens.';
 
   @override
   String get preferredCameraPlacementHint =>
-      'Cover the same rear lens you identified and hold still.';
+      'Cover the entire rear lens you identified and hold still.';
 
   @override
   String get readingError => 'Reading error';
 
   @override
   String get badReadingDialogBody =>
-      'Try again. Make sure your hand is resting stable, your finger is covering the camera, and you are not moving during recording.';
+      'Try again. Cover the entire lens with your finger and keep your hand steady while recording.';
 
   @override
   String get piloteRecording => 'Pilote recording';
@@ -1014,7 +1028,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prepCardQuestionnaireTitle => 'Questionnaire';
 
   @override
-  String get prepCardQuestionnaireSubtitle => 'Will be added later';
+  String get prepCardQuestionnaireSubtitle =>
+      'Complete the opening research questionnaires';
 
   @override
   String get prepCardCameraTitle => 'Prepare the camera';
@@ -1039,9 +1054,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prepStartLockedHint => 'Available after preparation is complete';
 
   @override
-  String get questionnaireComingSoon => 'Will be added later';
-
-  @override
   String get approveAction => 'Approve';
 
   @override
@@ -1050,7 +1062,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cameraFindBody =>
-      'Cover each rear camera in turn with your finger until your finger fills the preview.';
+      'Cover one rear lens at a time until your finger fills the preview.';
 
   @override
   String get cameraRememberTitle =>
@@ -1085,7 +1097,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get protocolRecordingReadyCaption =>
-      'Press Start when you are ready, then flip the phone and cover the lens with your finger.\n\nFollow the voice instructions.';
+      'Press Start when you are ready, then flip the phone and cover the entire lens with your finger.\n\nFollow the voice instructions.';
 
   @override
   String get firstName => 'First name';
@@ -1143,7 +1155,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Any brief note about how you feel today (optional)';
 
   @override
-  String get timingTitle => 'Session schedule';
+  String get timingTitle => 'Trail reminders';
 
   @override
   String get timingIntro =>
@@ -1151,7 +1163,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get timingNotificationsHint =>
-      'You may use our notifications system to schedule reminders for your sessions.';
+      'You can set reminders for practices and assessments.';
 
   @override
   String get timingScrollToReminders => 'Optional reminders — scroll down';
@@ -1174,20 +1186,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'All times are in Israel time (Asia/Jerusalem).';
 
   @override
-  String timingSessionLabel(int number) {
-    return 'Session $number';
+  String timingStepDuration(int minutes) {
+    return 'About $minutes minutes';
   }
-
-  @override
-  String get timingSessionKindPre => 'PRE assessment (~5 min)';
-
-  @override
-  String timingSessionKindTraining(int number) {
-    return 'Training $number (~2 min)';
-  }
-
-  @override
-  String get timingSessionKindPost => 'POST assessment (~5 min)';
 
   @override
   String get timingPickDate => 'Date';
@@ -1210,10 +1211,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notifications were denied. Schedule is saved, but reminders will not appear.';
 
   @override
-  String get timingNotifTitle => 'Heart practice reminder';
-
-  @override
-  String timingNotifBody(int number, int minutes) {
-    return 'Session $number is scheduled now (~$minutes min).';
+  String timingNotifBody(int minutes) {
+    return 'It’s time for your scheduled step. Allow about $minutes minutes.';
   }
 }
