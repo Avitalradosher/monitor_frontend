@@ -55,7 +55,6 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
   static const _fingerDiagnostics =
       bool.fromEnvironment('RECORDING_FINGER_DIAGNOSTICS');
   final _fingerDiagnosticClock = Stopwatch();
-  int _lastFingerLogMs = 0;
 
   void _logFingerEvent(String event) {
     if (!_fingerDiagnostics) return;
@@ -484,13 +483,8 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
 
     final phaseBefore = _fingerDetector.phase;
     final confirmed = _fingerDetector.process(metrics);
-    if (_fingerDiagnostics) {
-      final now = _fingerDiagnosticClock.elapsedMilliseconds;
-      if (phaseBefore != _fingerDetector.phase ||
-          now - _lastFingerLogMs >= 1000) {
-        _lastFingerLogMs = now;
-        _logFingerEvent(_fingerDetector.diagnostics(metrics));
-      }
+    if (phaseBefore != _fingerDetector.phase) {
+      _logFingerEvent('phase=${_fingerDetector.phase.name}');
     }
 
     if (_fingerDetector.phase == FingerWaitPhase.baseline &&
@@ -564,7 +558,6 @@ class _HeartbeatRecordingScreenState extends State<HeartbeatRecordingScreen>
       _fingerDiagnosticClock
         ..reset()
         ..start();
-      _lastFingerLogMs = 0;
       _logFingerEvent('start phase=${_fingerDetector.phase.name}');
     }
     _showWrongCameraHint = false;

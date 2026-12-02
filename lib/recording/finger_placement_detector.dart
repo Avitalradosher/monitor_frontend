@@ -133,19 +133,6 @@ class FingerPlacementDetector {
 
   bool get isConfirmed => phase == FingerWaitPhase.confirmed;
 
-  String diagnostics(FingerFrameMetrics metrics) {
-    final baseline = _baselineLuminance;
-    final delta = baseline == null
-        ? null
-        : (metrics.meanLuminance - baseline).abs();
-    return 'phase=${phase.name} hits=$_consecutiveHits '
-        'skin=${metrics.skinRatio.toStringAsFixed(2)} '
-        'luma=${metrics.meanLuminance.toStringAsFixed(1)} '
-        'std=${metrics.luminanceStdDev.toStringAsFixed(1)} '
-        'baseline=${baseline?.toStringAsFixed(1)} '
-        'delta=${delta?.toStringAsFixed(1)}';
-  }
-
   bool _isFingerLikeFrame(FingerFrameMetrics metrics, double baseline) {
     final brightnessDelta = (metrics.meanLuminance - baseline).abs();
     final relativeDelta = baseline > 1 ? brightnessDelta / baseline : 0.0;

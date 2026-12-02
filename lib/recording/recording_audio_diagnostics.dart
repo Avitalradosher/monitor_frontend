@@ -13,7 +13,6 @@ class RecordingAudioDiagnostics {
   int _cue = 0;
   Duration? _playingAt;
   Duration? _requestedAt;
-  Timer? _positionCheck;
 
   RecordingAudioDiagnostics({required this.enabled});
 
@@ -23,16 +22,9 @@ class RecordingAudioDiagnostics {
         log('player_error', error.runtimeType.toString());
     _subscriptions.addAll([
       player.onPlayerStateChanged.listen((state) {
-        log('player_state', '${state.name} player_volume=${player.volume}');
+        log('player_state', state.name);
         if (state == PlayerState.playing) {
           _playingAt = captureClock?.elapsed;
-          final cue = _cue;
-          _positionCheck?.cancel();
-          _positionCheck = Timer(const Duration(milliseconds: 50), () {
-            unawaited(_logPosition(player, cue));
-          });
-        } else {
-          _positionCheck?.cancel();
         }
       }, onError: onError),
       player.onPlayerComplete.listen((_) {
@@ -45,27 +37,7 @@ class RecordingAudioDiagnostics {
               'since_playing_us=${now == null || playing == null ? null : (now - playing).inMicroseconds}',
         );
       }, onError: onError),
-      player.onDurationChanged.listen(
-        (duration) =>
-            log('player_duration', 'duration_ms=${duration.inMilliseconds}'),
-        onError: onError,
-      ),
-      player.onSeekComplete.listen(
-        (_) => log('player_seek_complete'),
-        onError: onError,
-      ),
     ]);
-  }
-
-  Future<void> _logPosition(AudioPlayer player, int cue) async {
-    try {
-      final position = await player.getCurrentPosition();
-      if (_cue == cue && player.state == PlayerState.playing) {
-        log('player_position', 'position_ms=${position?.inMilliseconds}');
-      }
-    } catch (error) {
-      if (_cue == cue) log('position_error', error.runtimeType.toString());
-    }
   }
 
   void beginCue() {
@@ -90,7 +62,6 @@ class RecordingAudioDiagnostics {
   }
 
   Future<void> close() async {
-    _positionCheck?.cancel();
     for (final subscription in _subscriptions) {
       await subscription.cancel();
     }

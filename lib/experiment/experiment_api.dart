@@ -252,8 +252,10 @@ class ExperimentApi {
   }
 
   ExperimentProgress? _decodeProgress(http.Response response) {
-    debugPrint('experiment API ${response.statusCode}: ${response.body}');
-    if (response.statusCode < 200 || response.statusCode >= 300) return null;
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      debugPrint('experiment API request failed: HTTP ${response.statusCode}');
+      return null;
+    }
     final decoded = jsonDecode(response.body);
     if (decoded is! Map) return null;
     return ExperimentProgress.fromJson(Map<String, dynamic>.from(decoded));
